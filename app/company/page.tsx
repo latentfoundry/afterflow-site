@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Company",
   description,
   alternates: { canonical: "/company/" },
-  openGraph: { title: "Company · Afterflow", description, url: "/company/" },
+  openGraph: { title: "Company · Afterflow", description, url: "/company/", images: ["/opengraph-image.png"] },
 };
 
 const VISION: [string, string?][] = [
