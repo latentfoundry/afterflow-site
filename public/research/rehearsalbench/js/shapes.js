@@ -6,7 +6,7 @@
 // future), rewind (14 contact centres, calls arriving), evidence (reports with gaps), plan (a change and
 // its forecast range), futures (one origin, three versions, many futures), score (forecast ranges meet
 // what happened; positions follow the "where every model missed" chart).
-export const ink = {field: '#6d7268', ink: '#1f221d', accent: '#2f5040'};
+export const ink = {field: '#A7ABAE', ink: '#656970', accent: '#101010'};
 const tau = Math.PI * 2, golden = 2.39996323;
 const frac = x => x - Math.floor(x);
 const noise = i => frac(Math.sin(i * 127.1 + 311.7) * 43758.5453);

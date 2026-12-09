@@ -10,7 +10,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 ::selection{background:var(--color-text);color:var(--color-page)}
 :focus-visible{outline:2px solid var(--color-text);outline-offset:3px}
 .g{color:var(--color-text-tertiary)}
-h1>span,h2>span,.manifesto p>span{display:block;text-wrap:balance}
+h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wrap:balance}
 
 /* ---------- the grid: twelve columns, with one empty column at each side so the page sits centred.
    Text sits on columns 2 to 5 and content on columns 6 to 11 ---------- */

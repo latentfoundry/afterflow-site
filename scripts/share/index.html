@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share images</title>
+<!-- Renders the 1200 x 630 share images. scripts/render-share.mjs opens this page against the built site and
+     screenshots it at 2x. ?card=home or ?card=rehearsalbench picks the card. -->
+<link rel="stylesheet" href="/_next/static/css/share.css">
+<style>
+  html, body { margin: 0; background: var(--color-page); }
+  .share { width: 1200px; height: 630px; box-sizing: border-box; padding: 56px 64px; display: grid; grid-template-columns: 1fr 604px; grid-template-rows: auto 1fr; column-gap: 48px; font-family: var(--font-sans); color: var(--color-text); }
+  .share .lockup { grid-column: 1 / -1; height: 22px; width: auto; display: block; }
+  .share .words { align-self: end; padding-bottom: 6px; }
+  .share h1 { margin: 0; font: 400 46px/1.08 var(--font-serif); letter-spacing: -.02em; }
+  .share h1 span { display: block; }
+  .share h1 .g { color: var(--color-text-tertiary); }
+  .share .kicker { margin: 0 0 14px; font: 400 24px/1.17 var(--font-serif); letter-spacing: -.01em; }
+  .share .when { margin: 18px 0 0; font: 400 17px/1.4 var(--font-sans); color: var(--color-text-secondary); }
+  .share .pic { align-self: end; background: var(--color-surface); border-radius: 28px; padding: 14px; }
+  .share .slot { position: relative; width: 576px; height: 360px; border-radius: 16px; overflow: hidden; background: var(--color-page); }
+  /* the scene is laid out at 960 x 600, the size it has on the page, then scaled down as one picture */
+  .share .stage { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform: scale(.6); transform-origin: 0 0; }
+  .share .fan { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+<div class="share" id="share"></div>
+<script>
+const card = new URLSearchParams(location.search).get('card') || 'home';
+const root = document.getElementById('share');
+if (card === 'home') {
+  root.innerHTML = `<img class="lockup" src="/design/afterflow/logo/lockup.svg" alt="">
+    <div class="words"><h1><span>Afterflow simulates your company.</span><span class="g">Find where AI belongs and prove it before you build.</span></h1></div>
+    <div class="pic"><div class="slot"><div class="stage"><af-scene name="company"></af-scene></div></div></div>`;
+} else {
+  root.innerHTML = `<img class="lockup" src="/design/afterflow/logo/lockup.svg" alt="">
+    <div class="words"><p class="kicker">Introducing RehearsalBench</p><h1><span>Can AI run your company?</span></h1><p class="when">Ten AI models ran simulated bank contact centres built from real call records.</p></div>
+    <div class="pic"><div class="slot"><img class="fan" src="/research/rehearsalbench/scenes/futures.svg" alt=""></div></div>`;
+}
+</script>
+<script src="/assets/floor.js"></script>
+<script src="/assets/scenes.js"></script>
+</body>
+</html>
