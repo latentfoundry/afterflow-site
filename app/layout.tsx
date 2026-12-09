@@ -3,7 +3,7 @@ import "../styles/tokens.css";
 import "../styles/site.css";
 import { EMAIL, LINKEDIN, SITE_URL } from "@/components/site";
 
-const description = "Afterflow simulates your company. Find where AI belongs and prove it before you build.";
+const description = "Afterflow builds a model of how work moves through your company and tests each AI change across thousands of simulated futures before anything is built.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

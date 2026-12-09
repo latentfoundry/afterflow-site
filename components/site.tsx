@@ -43,6 +43,8 @@ export function Title({ as: Tag = "h2", className = "text-title", ink, grey, at 
   return (
     <Tag className={className} data-lines="" data-at={at}>
       <span>{ink}</span>
+      {/* A space between the two lines, so a search snippet or a copied title keeps its words apart. */}
+      {grey ? " " : null}
       {grey ? <span className="g">{grey}</span> : null}
     </Tag>
   );

@@ -79,7 +79,7 @@ export default function Home() {
                 <div className="step-body" id={`s${i + 1}`}>
                   <div className="step-in">
                     <div>
-                      <h3 className="text-subtitle" data-step-lines=""><span>{s.ink}</span><span className="g">{s.grey}</span></h3>
+                      <h3 className="text-subtitle" data-step-lines=""><span>{s.ink}</span>{" "}<span className="g">{s.grey}</span></h3>
                       <p data-step-lines="">{s.text}</p>
                     </div>
                     <div className="slot"><af-scene data-film="" name={s.scene} role="img" aria-label={s.alt} /></div>

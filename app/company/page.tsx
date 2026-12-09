@@ -36,6 +36,7 @@ export default function Company() {
             {VISION.map(([ink, grey]) => (
               <p className="text-title" data-lines="" key={ink}>
                 <span>{ink}</span>
+                {grey ? " " : null}
                 {grey ? <span className="g">{grey}</span> : null}
               </p>
             ))}
