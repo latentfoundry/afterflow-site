@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: { default: "Afterflow · Find where AI belongs and prove it before you build", template: "%s · Afterflow" },
   description,
   alternates: { canonical: "/" },
+  // Proves ownership of the site to Bing Webmaster Tools. Bing drops the site if this tag goes.
+  verification: { other: { "msvalidate.01": "FDBD8E73460E3C0C3977BA56651FE988" } },
   icons: { icon: [{ url: "/design/afterflow/logo/favicon.svg", type: "image/svg+xml" }, { url: "/favicon/favicon.ico", sizes: "any" }] },
   openGraph: { type: "website", siteName: "Afterflow", title: "Afterflow · Find where AI belongs and prove it before you build", description, url: "/", images: [{ url: "/opengraph-image.png?v=2", width: 1200, height: 630, alt: "Afterflow simulates your company." }] },
   twitter: { card: "summary_large_image", title: "Afterflow · Find where AI belongs and prove it before you build", description, images: ["/opengraph-image.png?v=2"] },
