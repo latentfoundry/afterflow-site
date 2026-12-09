@@ -5,7 +5,7 @@ import { Enhance } from "@/components/enhance";
 const description = "Afterflow is an applied simulation lab building the simulation foundation engine for enterprise operations.";
 
 export const metadata: Metadata = {
-  title: "Company",
+  title: "Company: vision and mission",
   description,
   alternates: { canonical: "/company/" },
   openGraph: { title: "Company · Afterflow", description, url: "/company/", images: ["/opengraph-image.png?v=2"] },

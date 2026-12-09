@@ -1,0 +1,34 @@
+# Afterflow
+
+> Afterflow is an applied simulation lab based in Sydney, Australia. It builds a model of how a company's work moves between its teams and systems, tests a proposed AI change against doing nothing across thousands of simulated futures before anything is built, then scores each forecast against what happened after rollout.
+
+Afterflow takes an AI change from first finding to sign-off:
+
+- Find: where work waits, and where AI pays off, ranked by what each change would save in a year.
+- Test: a typical week run both ways, today and with the AI in place.
+- Approve: the documents governance asks for at each stage, from the business case to the runbook. Afterflow then builds the change and hands it to the team that will run it.
+
+It deploys in a customer's cloud account or behind their firewall, with read-only access and record-level permissions. Customer data never trains Afterflow without permission.
+
+## Research
+
+- [RehearsalBench](https://afterflow.dev/research/rehearsalbench/): a benchmark that drops AI models into simulated bank contact centres built from real call records. On eight simulated contact centres, Afterflow's forecasts scored 75% forecast precision against 25% for the best frontier model.
+- [RehearsalBench paper on arXiv](https://arxiv.org/abs/2611.22480): "RehearsalBench: Can AI Predict What Happens When You Change a Company?", November 2026.
+- ForecastBench: Aeven, Afterflow's forecasting model, ranked 44th of 432 entries on ForecastBench's preliminary leaderboard as of 8 December 2026.
+
+## Company
+
+- The team has previously worked at Apple, Uber, BHP and Atlassian, and delivered production AI and enterprise transformations across Fortune 500 and ASX-listed organisations.
+- Mission: make every company better at getting better.
+
+## Pages
+
+- [Home](https://afterflow.dev/)
+- [Research](https://afterflow.dev/research/)
+- [Company](https://afterflow.dev/company/)
+
+## Contact
+
+- Email: founders@afterflow.dev
+- Book a demo: https://calendly.com/mika-afterflow/afterflow-intro
+- LinkedIn: https://www.linkedin.com/company/getafterflow/

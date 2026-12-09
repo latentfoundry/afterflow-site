@@ -2,6 +2,8 @@ import { Logos } from "@/components/logos";
 
 export const SITE_URL = "https://afterflow.dev";
 export const BOOK = "https://calendly.com/mika-afterflow/afterflow-intro";
+export const EMAIL = "founders@afterflow.dev";
+export const LINKEDIN = "https://www.linkedin.com/company/getafterflow/";
 
 /* The bar: the lockup on the page's first column, the buttons on its last. */
 export function Bar() {
@@ -29,6 +31,8 @@ export function Footer() {
         <a href="/research/">Research</a>
         <a href="/company/">Company</a>
         <a href="/#trust">Trust</a>
+        <a href={LINKEDIN}>LinkedIn</a>
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
       </p>
     </footer>
   );

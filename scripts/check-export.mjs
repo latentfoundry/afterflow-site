@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 const must = [
   "out/index.html", "out/research/index.html", "out/research/rehearsalbench/index.html", "out/company/index.html", "out/404.html",
-  "out/demo/index.html", "out/demo/opengraph-image.png", "out/opengraph-image.png", "out/sitemap.xml", "out/robots.txt", "out/CNAME",
+  "out/demo/index.html", "out/demo/opengraph-image.png", "out/opengraph-image.png", "out/sitemap.xml", "out/robots.txt", "out/llms.txt", "out/CNAME",
   "out/assets/site.js", "out/assets/scenes.js", "out/assets/floor.js", "out/assets/vendor/lenis.min.js",
   "out/fonts/newsreader.woff2", "out/fonts/switzer.woff2", "out/design/afterflow/logo/lockup.svg",
 ];

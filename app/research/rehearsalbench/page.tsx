@@ -30,7 +30,9 @@ export default function RehearsalBenchPage() {
     datePublished: "2026-11-03",
     image: `${SITE_URL}${image.url}`,
     inLanguage: "en",
+    author: { "@id": `${SITE_URL}/#organization` },
     publisher: { "@id": `${SITE_URL}/#organization` },
+    citation: "https://arxiv.org/abs/2611.22480",
   };
   return (
     <>
