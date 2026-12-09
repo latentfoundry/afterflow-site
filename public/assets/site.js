@@ -1,0 +1,134 @@
+{
+document.documentElement.classList.add('js');
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+const PHONE=matchMedia('(max-width: 768px)');
+const root=document.documentElement;
+const css=n=>getComputedStyle(root).getPropertyValue(n).trim();
+const FLOW=css('--ease-flow'),OUT=css('--ease-out');
+const probe=document.createElement('i');probe.style.cssText='position:absolute;visibility:hidden;width:var(--unit)';document.body.appendChild(probe);
+const unit=()=>probe.getBoundingClientRect().width;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const later=(ms,f)=>setTimeout(f,RM?0:ms);
+
+const ICON={
+ pause:'M15.75 5.25v13.5m-7.5-13.5v13.5',
+ play:'M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z',
+ cal:'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5'};
+const icon=k=>`<span class="icn"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${ICON[k]}"/></svg></span>`;
+$$('[data-act]').forEach(b=>b.innerHTML=icon(b.dataset.act));
+
+/* the guide's springs written as CSS easings, so state changes keep their overshoot */
+const springCSS=(name,k,c,D)=>{const w0=Math.sqrt(k),z=Math.min(.999,c/(2*w0)),wd=w0*Math.sqrt(1-z*z),pts=[];
+ for(let i=0;i<=48;i++){const t=i/48*D;pts.push((1-Math.exp(-z*w0*t)*(Math.cos(wd*t)+z*w0/wd*Math.sin(wd*t))).toFixed(4))}
+ pts[48]='1';root.style.setProperty(name,`linear(${pts.join(',')})`)};
+springCSS('--spring-reveal',200,17,.9);   /* revealed things */
+springCSS('--spring-turn',200,20,.8);     /* a button's quarter turn */
+springCSS('--spring-step',190,18,1);      /* a card stepping in the stack */
+springCSS('--spring-label',320,34,.7);    /* a label button's width */
+
+/* ---------- one mover: the flow curve when it starts from rest, a spring when it is caught part-way ---------- */
+const bez=x=>{if(x<=0)return 0;if(x>=1)return 1;const X=t=>3*.32*t*(1-t)*(1-t)+t*t*t,Y=t=>3*t*t*(1-t)+t*t*t;let lo=0,hi=1,t=.5;for(let i=0;i<26;i++){t=(lo+hi)/2;if(X(t)<x)lo=t;else hi=t}return Y(t)};
+const K=(2*Math.PI/1.1)**2,C=4*Math.PI/1.1;   /* springs.zoom: response 1.1s, damping 1 */
+class Mover{
+  constructor(update,rest){this.x=0;this.v=0;this.to=0;this.raf=0;this.update=update;this.rest=rest}
+  set(x){cancelAnimationFrame(this.raf);this.raf=0;this.x=this.to=x;this.v=0;this.update(x);this.rest&&this.rest(x)}
+  hold(x){cancelAnimationFrame(this.raf);this.raf=-1;this.x=x;this.update(x)}            /* a finger has it */
+  go(to,v){
+    if(v===undefined&&to===this.to&&(this.raf>0||this.x===to))return;
+    const moving=this.raf!==0||v!==undefined;cancelAnimationFrame(this.raf);this.to=to;if(v!==undefined)this.v=v;
+    if(RM){this.set(to);return}
+    const dur=parseFloat(css('--duration-flow'))||1.2;let last=performance.now();const x0=this.x,t0=last;
+    const tick=now=>{const dt=Math.min(.05,(now-last)/1000)||1/120;last=now;
+      if(moving){for(let s=dt;s>0;s-=1/240){const h=Math.min(s,1/240);this.v+=(-K*(this.x-to)-C*this.v)*h;this.x+=this.v*h}
+        if(Math.abs(this.x-to)<5e-4&&Math.abs(this.v)<5e-3)this.x=to}
+      else{const t=clamp((now-t0)/1000/dur),nx=lerp(x0,to,bez(t));this.v=(nx-this.x)/dt;this.x=t>=1?to:nx}
+      this.update(this.x);
+      if(this.x===to){this.raf=0;this.v=0;this.rest&&this.rest(to)}else this.raf=requestAnimationFrame(tick)};
+    this.raf=requestAnimationFrame(tick)}
+}
+
+/* ---------- smooth scroll ---------- */
+const lenis=(window.Lenis&&FINE&&!RM)?new Lenis({duration:1.2,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))}):null;
+if(lenis){const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
+
+/* ---------- lines that rise from behind a mask ---------- */
+/* The lines are read from the text as the browser has laid it out, so the reveal uses the same breaks the page will keep. */
+const splitLines=el=>{
+  if(el._src==null)el._src=el.innerHTML;else el.innerHTML=el._src;
+  const blocks=el.children.length?[...el.children]:[el];const lines=[],rg=document.createRange();
+  for(const b of blocks){const node=b.firstChild;if(!node||node.nodeType!==3)continue;const text=node.textContent,rows=[];let top=null;
+    for(const m of text.matchAll(/\S+/g)){rg.setStart(node,m.index);rg.setEnd(node,m.index+m[0].length);const t=rg.getBoundingClientRect().top;
+      if(top===null||Math.abs(t-top)>4){rows.push([]);top=t}rows[rows.length-1].push(m[0])}
+    b.textContent='';for(const r of rows){const m=document.createElement('span');m.className='lm';const l=document.createElement('span');l.className='li';l.textContent=r.join(' ');m.appendChild(l);b.appendChild(m);lines.push(l)}}
+  return lines};
+const riseLines=(el,delay=0)=>{el.classList.add('on');if(RM){el.animate([{opacity:0},{opacity:1}],{duration:300,delay,fill:'backwards'});return}
+  const lines=splitLines(el);let last;lines.forEach((l,i)=>{last=l.animate([{transform:'translateY(calc(100% + .22em))'},{transform:'translateY(0)'}],{duration:550,easing:OUT,delay:delay+i*55,fill:'backwards'})});
+  if(last)last.finished.then(()=>{el.innerHTML=el._src}).catch(()=>{})};
+/* fade and rise: 28px over 0.72s on the flow curve, each 0.08s after the one before */
+const rise=(el,delay=0)=>{el.style.opacity=1;el.animate(RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?300:720,easing:FLOW,delay,fill:'backwards'})};
+
+/* ---------- the label button: its width rides one spring while the letters arrive 0.025s apart ---------- */
+$$('.btn[data-label]').forEach(b=>{const text=b.textContent.trim();b.setAttribute('aria-label',text);
+  b.innerHTML=`<span class="lbl" aria-hidden="true">${[...text].map((ch,i)=>`<i style="--i:${i}">${ch===' '?'&nbsp;':ch}</i>`).join('')}</span><span class="ic">${icon('cal')}</span>`;
+  const fit=()=>{b.style.setProperty('--w',b.querySelector('.lbl').offsetWidth+b.querySelector('.ic').offsetWidth+'px')};fit();addEventListener('resize',fit);(document.fonts&&document.fonts.ready||Promise.resolve()).then(fit);
+  b._open=()=>b.classList.add('open')});
+
+/* ---------- scenes: play in view, pause out of it. The pause button is a toggle: ink, a circle, a quarter turn ---------- */
+const films=$$('[data-film]');
+const steps=$$('.step');let cur=0;
+const groupOf=v=>v.closest('[data-controls]');
+const wants=v=>{const g=groupOf(v);return v._seen&&!v._held&&!(g.classList.contains('step')&&!g.classList.contains('open'))};
+const sync=v=>{const on=RM?v._forced&&wants(v):wants(v);if(on)v.play();else v.pause();
+  const b=$('[data-act=pause]',groupOf(v)),stopped=RM?!v._forced:!!v._held;
+  if(b._stopped!==stopped){b._stopped=stopped;b.classList.toggle('on',stopped);b.innerHTML=icon(stopped?'play':'pause');b.setAttribute('aria-label',stopped?'Play the scene':'Pause the scene');b.setAttribute('aria-pressed',stopped)}};
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=$('[data-film]',e.target);v._seen=e.isIntersecting;sync(v)}),{threshold:.3});
+films.forEach(v=>seen.observe(v.closest('.slot')));
+$$('[data-controls]').forEach(g=>{const v=$('[data-film]',g);
+  $('[data-act=pause]',g).addEventListener('click',()=>{if(RM)v._forced=!v._forced;else v._held=!v._held;sync(v)})});
+
+/* ---------- the steps: one open at a time, each scene opens the next when it ends ---------- */
+const movers=steps.map(li=>{const body=$('.step-body',li),inn=$('.step-in',li);
+  return new Mover(p=>{body.style.height=p*inn.offsetHeight+'px';inn.style.opacity=clamp((p-.2)/.6)},to=>{body.style.height=to?'auto':'0px'})});
+const openStep=(i,first)=>{cur=i;steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
+    const v=$('[data-film]',li);if(on){if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
+    if(first)movers[j].set(on?1:0);else movers[j].go(on?1:0);sync(v)});
+  if(!first)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
+steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)openStep(i)});
+  const v=$('[data-film]',li),bar=$('.prog i',li);
+  v.addEventListener('ended',()=>{if(cur===i)openStep((i+1)%steps.length)});
+  const prog=()=>{if(cur===i&&v.duration)bar.style.transform=`scaleX(${v.currentTime/v.duration})`;requestAnimationFrame(prog)};requestAnimationFrame(prog)});
+$$('[data-step-lines]').forEach(el=>el.classList.add('on'));
+if(steps.length)openStep(0,true);
+
+/* ---------- the field of 432 entries ---------- */
+{const f=$('#field');if(f){let h='';for(let i=0;i<432;i++)h+=`<i style="--i:${i}"${i===43?' class="us"':i<50?' class="top"':''}></i>`;f.innerHTML=h}}
+
+/* ---------- the opening: the title rises line by line, the controls fade and rise, then the card ---------- */
+const intro=()=>{const ctl=$$('[data-intro=ctl]'),cd=$('[data-intro=card]');
+  ctl.forEach((b,i)=>{b.style.opacity=1;b.animate(RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?300:720,easing:FLOW,delay:RM?0:360+i*80,fill:'backwards'});if(b._open)later(860,b._open)});
+  if(cd){cd.style.opacity=1;cd.animate(RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?300:720,easing:FLOW,delay:RM?0:500,fill:'backwards'})}};
+
+/* ---------- reveals on scroll ---------- */
+const count=el=>{if(RM)return;const n=+el.dataset.count,t0=performance.now();const f=now=>{const t=clamp((now-t0)/1200);el.textContent=Math.round(n*bez(t))+'%';if(t<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);
+  if(el.hasAttribute('data-lines'))riseLines(el,+el.dataset.at||0);
+  if(el.hasAttribute('data-rise'))rise(el,(k++)*80);
+  if(el.hasAttribute('data-in')){el.classList.add('in');$$('[data-count]',el).forEach(count)}
+  if(el._open)later(300,el._open)})},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{intro();$$('[data-lines],[data-rise],[data-in],.btn[data-label]:not([data-intro])').forEach(el=>io.observe(el))});
+
+/* ---------- the cursor pulls a button 15% of the way toward it from 40px away, on a spring (150 / 12, mass 0.1) ---------- */
+if(FINE&&!RM){const mags=$$('.btn,.ib').map(el=>({el,x:0,y:0,vx:0,vy:0,tx:0,ty:0}));let raf=0,last=0;
+  const tick=now=>{const dt=Math.min(.032,(now-last)/1000)||1/60;last=now;let live=false;
+    for(const m of mags){for(let s=dt;s>0;s-=1/240){const h=Math.min(s,1/240);m.vx+=(-1500*(m.x-m.tx)-120*m.vx)*h;m.x+=m.vx*h;m.vy+=(-1500*(m.y-m.ty)-120*m.vy)*h;m.y+=m.vy*h}
+      const rest=Math.abs(m.x-m.tx)+Math.abs(m.y-m.ty)<.05&&Math.abs(m.vx)+Math.abs(m.vy)<.5;if(rest){m.x=m.tx;m.y=m.ty}else live=true;
+      m.el.style.translate=m.x||m.y?`${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`:''}
+    raf=live?requestAnimationFrame(tick):0};
+  addEventListener('pointermove',e=>{for(const m of mags){const r=m.el.getBoundingClientRect();if(!r.width)continue;const cx=r.left+r.width/2-m.x,cy=r.top+r.height/2-m.y;
+      const dx=Math.max(Math.abs(e.clientX-cx)-r.width/2,0),dy=Math.max(Math.abs(e.clientY-cy)-r.height/2,0),near=Math.hypot(dx,dy)<40;
+      m.tx=near?(e.clientX-cx)*.15:0;m.ty=near?(e.clientY-cy)*.15:0}
+    if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}},{passive:true})}
+}

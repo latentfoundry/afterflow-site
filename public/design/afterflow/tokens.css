@@ -1,0 +1,172 @@
+/* tokens.css: every colour, size and curve on afterflow.dev */
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader.woff2") format("woff2");
+  font-weight: 300 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 300 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  /* A page opens white. Use "light dark" here to follow the visitor's system setting. */
+  color-scheme: light;
+
+  /* Colour: light-dark(on a white page, on a black page) */
+  --color-page: light-dark(#FFFFFF, #000000);
+  --color-surface: light-dark(#ECEEED, #1B1F22);           /* buttons, cards, demos */
+  --color-hairline: light-dark(#E0E1DE, #141414);          /* rules, cards waiting in a stack */
+  --color-text: light-dark(#101010, #ECEEED);
+  --color-text-secondary: light-dark(#656970, #A5A6A8);    /* any grey text under 24px */
+  --color-text-tertiary: light-dark(#818588, #656970);     /* the second line of a title, 24px and up */
+  --color-action: light-dark(#101010, #ECEEED);            /* the primary button */
+  --color-on-action: light-dark(#ECEEED, #1B1F22);
+  --color-selected: light-dark(#000000, #ECEEED);          /* a button that is on */
+  --color-on-selected: light-dark(#FFFFFF, #000000);
+
+  /* Typefaces */
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Switzer", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+
+  /* The unit: 10px at a 1440px window, held between 8px and 11.3px */
+  --unit: clamp(0.5rem, 0.375rem + 0.2778vw, 0.7083rem);
+
+  /* Type sizes: the larger of a unit value and a floor in rem */
+  --type-display: max(2.125rem, 4.8 * var(--unit));
+  --type-title: max(1.75rem, 3.2 * var(--unit));
+  --type-subtitle: max(1.375rem, 2.4 * var(--unit));
+  --type-lead: max(1.25rem, 2.1 * var(--unit));
+  --type-body: max(1.0625rem, 1.7 * var(--unit));
+  --type-caption: max(0.875rem, 1.4 * var(--unit));
+
+  /* Text styles: weight, size / line height, family */
+  --text-display: 400 var(--type-display) / 1.05 var(--font-serif);
+  --text-title: 400 var(--type-title) / 1.1 var(--font-serif);
+  --text-subtitle: 400 var(--type-subtitle) / 1.17 var(--font-serif);
+  --text-lead: 400 var(--type-lead) / 1.38 var(--font-sans);
+  --text-body: 400 var(--type-body) / 1.47 var(--font-sans);
+  --text-heading: 500 var(--type-body) / 1.47 var(--font-sans);
+  --text-label: 400 var(--type-body) / 1 var(--font-sans);
+  --text-caption: 400 var(--type-caption) / 1.43 var(--font-sans);
+  --tracking-display: -0.02em;
+  --tracking-title: -0.015em;
+  --tracking-subtitle: -0.01em;
+  --measure-body: 34em;
+  --measure-lead: 31em;
+
+  /* Grid */
+  --grid-columns: 12;
+  --grid-gutter: calc(2 * var(--unit));
+  --grid-padding: max(1.25rem, 2 * var(--unit));
+  --grid-max-width: 120rem;
+
+  /* Size and space */
+  --size-target: 2.75rem;                                   /* 44px, the smallest thing a finger presses */
+  --size-button: max(var(--size-target), 5.4 * var(--unit));
+  --size-icon: max(1.5rem, 2.4 * var(--unit));              /* beside 17px text, or alone in a button */
+  --size-icon-small: 1.25rem;                               /* beside 14px text */
+  --space-button-gap: calc(0.4 * var(--unit));
+  --space-icon-gap: 0.7em;                                  /* between a label and its icon */
+
+  /* Radius */
+  --radius-button: calc(1.5 * var(--unit));
+  --radius-card: calc(3.2 * var(--unit));
+  --radius-card-open: calc(6.4 * var(--unit));
+
+  /* Curves and durations */
+  --ease-flow: cubic-bezier(0.32, 0, 0, 1);                 /* zooms, swaps, slides */
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);          /* line reveals and fades */
+  --ease-state: cubic-bezier(0.785, 0.135, 0.15, 0.86);     /* button fill and shape */
+  --ease-press: cubic-bezier(0.075, 0.82, 0.165, 1);        /* hover and press */
+  --duration-flow: 1.2s;
+  --duration-line: 0.55s;
+  --duration-fade: 0.35s;
+  --duration-state: 0.3s;
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+/* The page, and any element that sets a theme, paints its colours */
+:root,
+[data-theme] {
+  background-color: var(--color-page);
+  color: var(--color-text);
+}
+
+/* Text styles as classes, so tracking travels with the face */
+.text-display { font: var(--text-display); letter-spacing: var(--tracking-display); }
+.text-title { font: var(--text-title); letter-spacing: var(--tracking-title); }
+.text-subtitle { font: var(--text-subtitle); letter-spacing: var(--tracking-subtitle); }
+.text-lead { font: var(--text-lead); max-width: var(--measure-lead); }
+.text-body { font: var(--text-body); max-width: var(--measure-body); }
+.text-heading { font: var(--text-heading); }
+.text-label { font: var(--text-label); }
+.text-caption { font: var(--text-caption); color: var(--color-text-secondary); }
+
+/* Phone: the unit starts again at 10px for a 375px window. Text sizes hold still,
+   and display grows to meet the desktop size at 768px, so nothing jumps at the breakpoint. */
+@media (max-width: 768px) {
+  :root {
+    --unit: 2.6667vw;
+    --type-display: clamp(2.125rem, 1.823rem + 1.2875vw, 2.44rem);
+    --type-title: 1.75rem;
+    --type-subtitle: 1.375rem;
+    --type-lead: 1.25rem;
+    --type-body: 1.0625rem;
+    --type-caption: 0.875rem;
+    --grid-columns: 4;
+    --grid-gutter: 0.625rem;
+    --grid-padding: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    --radius-card-open: calc(3.2 * var(--unit));
+    --duration-flow: 0.8s;
+  }
+}
+
+/* Touch screens: more room between buttons */
+@media (pointer: coarse) {
+  :root { --space-button-gap: 0.75rem; }
+}
+
+/* Hover effects belong inside this query, so a tap never leaves one stuck on:
+   @media (hover: hover) and (pointer: fine) { .button:hover { scale: 1.037; } } */
+
+/* Increase Contrast */
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-secondary: light-dark(#101010, #ECEEED);
+    --color-text-tertiary: light-dark(#656970, #A5A6A8);
+    --color-hairline: light-dark(#818588, #656970);
+  }
+}
+
+/* Reduce Motion: moves become 0.3s fades. motion.ts removes bounce and depth. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-flow: 0.3s;
+    --duration-line: 0.3s;
+  }
+}

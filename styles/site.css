@@ -1,0 +1,350 @@
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-stopped{overflow:clip}
+body{margin:0;font:var(--text-body);font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0;font-weight:400}
+ol,ul{list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--color-text);color:var(--color-page)}
+:focus-visible{outline:2px solid var(--color-text);outline-offset:3px}
+.g{color:var(--color-text-tertiary)}
+h1>span,h2>span,.manifesto p>span{display:block;text-wrap:balance}
+
+/* ---------- the grid: twelve columns, with one empty column at each side so the page sits centred.
+   Text sits on columns 2 to 5 and content on columns 6 to 11 ---------- */
+:root{--bar:max(56px,calc(7.2*var(--unit)))}
+.grid{display:grid;grid-template-columns:repeat(var(--grid-columns),minmax(0,1fr));column-gap:var(--grid-gutter);padding-inline:var(--grid-padding);max-width:var(--grid-max-width);margin-inline:auto;align-items:start}
+.t{grid-column:2/6}
+.t.wide{grid-column:2/8}
+.full{grid-column:2/12}
+.c{grid-column:6/12}
+.sub,.spec,.spec>div,.pubs,.pubs a{display:grid;grid-template-columns:subgrid}
+.sec{margin-top:calc(16*var(--unit))}
+/* a title beside its content stays in view while the content scrolls. A title above its content scrolls away with it. */
+.sec>.t:not(.wide){position:sticky;top:calc(var(--bar) + 4*var(--unit))}
+.t .text-lead{margin-top:calc(2.4*var(--unit));color:var(--color-text-secondary)}
+
+/* the bar: the lockup and the buttons sit on the same columns as the page */
+.bar{position:sticky;top:0;z-index:20;height:var(--bar);align-items:center;background:var(--color-page);max-width:none}
+.bar-in{display:flex;align-items:center;justify-content:space-between}
+.bar .logo{display:block;padding:13px 0}
+.bar .logo img{display:block;height:18px;width:auto}
+.bar nav{display:flex;gap:var(--space-button-gap)}
+.nb{display:inline-flex;align-items:center;height:var(--size-target);padding-inline:calc(1.6*var(--unit));border-radius:var(--radius-button);background:var(--color-surface);font:var(--text-caption);color:var(--color-text);text-decoration:none;transition:scale .3s var(--ease-press)}
+.nb.primary{background:var(--color-action);color:var(--color-on-action)}
+.nb:active{scale:.97}
+
+/* ---------- buttons ---------- */
+.acts{display:flex;align-items:center;gap:var(--space-button-gap);margin-top:calc(5*var(--unit))}
+.ib,.btn{flex:none;height:var(--size-button);border-radius:var(--radius-button);transition:scale .3s var(--ease-press)}
+.ib{display:grid;place-items:center;width:var(--size-button);background:var(--color-surface);overflow:hidden;
+  transition:scale .3s var(--ease-press),border-radius .28s var(--ease-state),background-color .3s var(--ease-state),color .3s var(--ease-state),rotate .8s var(--spring-turn,var(--ease-press))}
+.ib svg,.btn svg{width:var(--size-icon);height:var(--size-icon);display:block}
+.ib .icn{display:block;transition:rotate .8s var(--spring-turn,var(--ease-press))}
+/* a button that is on: ink, a circle, a quarter turn. Its icon stays upright. */
+.ib.on{background:var(--color-selected);color:var(--color-on-selected);border-radius:50%;rotate:-90deg}
+.ib.on .icn{rotate:90deg}
+/* the primary action opens from an ink square to show its label, the icon after the label */
+.btn{display:inline-flex;align-items:center;justify-content:flex-end;background:var(--color-action);color:var(--color-on-action);font:var(--text-label);text-decoration:none;overflow:hidden;white-space:nowrap}
+.btn .lbl{flex:none;padding-left:calc(1.7*var(--unit));margin-right:calc(1.2*var(--unit) - (var(--size-button) - var(--size-icon))/2)}
+.btn .ic{flex:none;width:var(--size-button);display:grid;place-items:center}
+.js .btn.lb{width:var(--size-button);transition:scale .3s var(--ease-press),width .7s var(--spring-label,var(--ease-out))}
+.js .btn.lb.open{width:var(--w)}
+.js .btn.lb .lbl i{font-style:normal;opacity:0;transition:opacity .4s var(--ease-out);transition-delay:calc(var(--i)*25ms + 60ms)}
+.js .btn.lb.open .lbl i{opacity:1}
+.btn:active,.ib:active{scale:.97}
+@media (hover:hover) and (pointer:fine){
+  .foot a:hover{color:var(--color-text)}
+  .pubs a:hover::before{opacity:1}
+  .pubs a:hover .sw2>span,.paper:hover .sw2>span{transform:translateY(-135%)}.pubs a:hover .sw2>span+span,.paper:hover .sw2>span+span{transform:none}
+  .btn:hover,.ib:hover,.nb:hover{scale:1.037}
+  .btn:active,.ib:active,.nb:active{scale:.97}
+}
+
+/* text that rises line by line from behind a mask */
+.lm{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
+.li{display:block}
+.js [data-lines]{visibility:hidden}
+.js [data-lines].on{visibility:visible}
+.js [data-rise],.js [data-intro]{opacity:0}
+
+/* ---------- hero: the title, then the product on the full width of the page's columns ---------- */
+.hero{padding-top:calc(7*var(--unit))}
+.hero>.full{margin-top:calc(7*var(--unit))}
+.hero.plain{padding-top:calc(10*var(--unit))}
+.hero.plain .text-lead{margin-top:calc(3.2*var(--unit));color:var(--color-text-secondary)}
+
+/* ---------- a card: surface grey, the product screen inside it, its name at the bottom left ---------- */
+.card{background:var(--color-surface);border-radius:var(--radius-card);padding:calc(2*var(--unit));display:flex;flex-direction:column}
+.slot{position:relative;aspect-ratio:16/10;flex:none;border-radius:calc(1.2*var(--unit));overflow:hidden}
+/* the hero card never grows taller than the window, so the whole floor is in view at once */
+.hero .slot{max-height:calc(100svh - var(--bar) - 15.4*var(--unit))}
+.card-foot{display:flex;align-items:center;justify-content:flex-end;margin-top:calc(2*var(--unit))}
+.btns{display:flex;gap:var(--space-button-gap)}
+.card .ib,.step .ib{background:var(--color-page)}
+.card .ib.on,.step .ib.on{background:var(--color-selected)}
+
+/* ---------- the steps: one open at a time. Each card keeps one padding for its number, line, buttons, text and scene ---------- */
+.steps{margin-top:calc(5*var(--unit));display:grid;row-gap:calc(.8*var(--unit))}
+.step{background:var(--color-surface);border-radius:var(--radius-card);position:relative;container-type:inline-size;--p:calc(2.4*var(--unit));--hd:max(64px,8.6*var(--unit))}
+.step-head{display:flex;align-items:center;gap:calc(1.6*var(--unit));width:100%;height:var(--hd);padding-inline:var(--p);text-align:left;border-radius:var(--radius-card)}
+.step-head .n{font:var(--text-caption);color:var(--color-text-secondary);font-variant-numeric:tabular-nums;width:1.2em}
+.step-head .nm{flex:1}
+.step>.btns{position:absolute;right:var(--p);top:calc((var(--hd) - var(--size-button))/2);pointer-events:none}
+.step>.btns .ib{opacity:0;transform:perspective(600px) rotateY(80deg) scale(.8);filter:blur(2px);
+  transition:opacity .3s var(--ease-out),transform .9s var(--spring-reveal,var(--ease-press)),filter .3s var(--ease-out),scale .3s var(--ease-press),border-radius .28s var(--ease-state),background-color .3s var(--ease-state),color .3s var(--ease-state),rotate .8s var(--spring-turn,var(--ease-press))}
+.step.open>.btns{pointer-events:auto}
+.step.open>.btns .ib{opacity:1;transform:none;filter:none}
+.prog{position:absolute;left:var(--p);right:var(--p);top:calc(var(--hd) - 1px);height:2px;background:var(--color-hairline);opacity:0;transition:opacity var(--duration-fade) var(--ease-out)}
+.step.open .prog{opacity:1}
+.prog i{position:absolute;inset:0;background:var(--color-text);transform-origin:0 50%;transform:scaleX(0)}
+.step-body{overflow:hidden;height:0}
+/* the text takes four of the card's ten columns, so the scene starts on the page's sixth column */
+.step-in{display:grid;grid-template-columns:calc((100cqw - 9*var(--grid-gutter))*.4 + 3*var(--grid-gutter) - var(--p)) minmax(0,1fr);column-gap:var(--grid-gutter);padding:var(--p)}
+.step-in p{color:var(--color-text-secondary);margin-top:calc(1.6*var(--unit));max-width:22em}
+.step-in h3>span{display:block}
+
+/* ---------- rows on the page, between hairlines: a name, then what it means ---------- */
+.spec{grid-column:6/12}
+.sub>.spec,.sub>.pubs{grid-column:1/-1}
+.spec>div{grid-column:1/-1;border-top:1px solid var(--color-hairline);padding-block:calc(2*var(--unit))}
+.spec>div:last-child{border-bottom:1px solid var(--color-hairline)}
+.spec dt{grid-column:span 2;font:var(--text-heading)}
+.spec dt.fig{font:var(--text-display);letter-spacing:var(--tracking-display);line-height:1;margin-top:-.08em}
+.spec dd{grid-column:span 4;color:var(--color-text-secondary)}
+.figs>div{padding-block:calc(2.4*var(--unit)) calc(3.2*var(--unit))}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;gap:calc(1.2*var(--unit)) calc(1.6*var(--unit));margin-top:calc(2.4*var(--unit));font:var(--text-caption);color:var(--color-text)}
+.bars .v{font-variant-numeric:tabular-nums;text-align:right}
+.track{height:6px;border-radius:3px;background:var(--color-hairline);overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px;background:var(--color-text);transform-origin:0 50%;transform:scaleX(0);transition:transform var(--duration-flow) var(--ease-flow)}
+.track.them i{background:var(--color-text-tertiary);transition-delay:.12s}
+.in .track i{transform:scaleX(var(--to))}
+.field{display:grid;grid-template-columns:repeat(36,minmax(0,1fr));margin-top:calc(2.4*var(--unit))}
+.field i{aspect-ratio:1;display:block;border-radius:50%;background:var(--color-hairline);scale:0;transition:scale .5s var(--ease-out);transition-delay:calc(var(--i)*1.1ms)}
+.field i.top,.field i.us{transition:scale .5s var(--ease-out),background-color .6s var(--ease-state);transition-delay:calc(var(--i)*1.1ms),calc(.6s + var(--i)*8ms)}
+.in .field i{scale:.56}
+.in .field i.top{background:var(--color-text-tertiary)}
+.in .field i.us{background:var(--color-text)}
+.pubs{margin-top:calc(6*var(--unit));border-bottom:1px solid var(--color-hairline)}
+.pubs a{grid-column:1/-1;position:relative;align-items:baseline;border-top:1px solid var(--color-hairline);padding-block:calc(2*var(--unit));text-decoration:none}
+.pubs a::before{content:"";position:absolute;inset:-1px calc(-1.2*var(--unit));border-radius:var(--radius-button);background:var(--color-surface);opacity:0;transition:opacity var(--duration-state) var(--ease-state)}
+.pubs a>*{position:relative}
+.sw2{display:inline-grid;overflow:hidden;vertical-align:bottom;justify-items:end}
+.sw2>span{grid-area:1/1;transition:transform var(--duration-state) var(--ease-press)}
+.sw2>span+span{transform:translateY(135%)}
+.sw2 svg{display:block;width:var(--size-icon-small);height:var(--size-icon-small);color:var(--color-text)}
+.pubs a:focus-visible::before{opacity:1}
+.pubs a:focus-visible .sw2>span{transform:translateY(-135%)}.pubs a:focus-visible .sw2>span+span{transform:none}
+.pubs time,.pubs .when{grid-column:span 2}.pubs a>span:not(.src){grid-column:span 3}
+.pubs time,.pubs .when,.pubs .src{font:var(--text-caption);color:var(--color-text-secondary);transition:color var(--duration-state) var(--ease-state)}
+.pubs .src{text-align:right}
+
+/* a paper: its picture on a card, then its title, what it found and where it is published */
+.paper{display:block;text-decoration:none;margin-bottom:calc(6*var(--unit))}
+.paper .card{padding:calc(2*var(--unit))}
+.paper .ill{aspect-ratio:2/1;background:var(--color-page);display:grid;place-items:center}
+.paper h3{margin-top:calc(2.4*var(--unit));max-width:26em}
+.paper p{margin-top:calc(1.2*var(--unit));color:var(--color-text-secondary);max-width:var(--measure-body)}
+.paper .meta{display:flex;justify-content:space-between;align-items:baseline;max-width:none;margin-top:calc(2*var(--unit))}
+.paper:focus-visible .sw2>span{transform:translateY(-135%)}.paper:focus-visible .sw2>span+span{transform:none}
+.fan{width:84%;height:auto;overflow:visible}
+.fan path{fill:none;stroke:var(--color-text);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.fan circle{fill:var(--color-text)}
+/* on hover the futures draw out again from the present, on the flow curve */
+.paper:hover .fan path,.paper:focus-visible .fan path{animation:fan var(--duration-flow) var(--ease-flow) both;animation-delay:calc(var(--i)*18ms)}
+.paper:hover .fan .end,.paper:focus-visible .fan .end{animation:fanend .3s var(--ease-out) both;animation-delay:calc(.9s + var(--i)*18ms)}
+@keyframes fan{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fanend{from{opacity:0}}
+.sub>.paper{grid-column:1/-1}
+.sub>.paper+.pubs{margin-top:0}
+
+/* where the team worked before */
+.logos{display:flex;flex-wrap:wrap;align-items:center;gap:calc(2.4*var(--unit)) calc(4.8*var(--unit));min-height:calc(2.8*var(--unit))}
+.logos svg{display:block;width:auto;fill:var(--color-text)}
+.logos .apple{height:calc(2.6*var(--unit))}.logos .uber{height:calc(5.4*var(--unit));margin-block:calc(-1.6*var(--unit))}.logos .bhp{height:calc(1.8*var(--unit))}.logos .atlassian{height:calc(1.7*var(--unit))}
+#team .text-lead{margin-top:calc(3.2*var(--unit));color:var(--color-text-secondary)}
+.manifesto p+p{margin-top:calc(5*var(--unit))}
+
+/* the close */
+.cta{padding-bottom:calc(16*var(--unit))}
+footer{border-top:1px solid var(--color-hairline);padding-block:calc(3*var(--unit))}
+.foot{display:flex;flex-wrap:wrap;gap:.4em calc(2.8*var(--unit))}
+.foot span{margin-right:auto}
+.foot a{text-decoration:none;padding:13px 0;margin:-13px 0}
+
+/* ---------- under 1160px the two parts stack, each on the whole grid ---------- */
+@media (max-width:1159px){
+  .t,.t.wide,.full,.c,.spec{grid-column:1/-1}
+  .sec>.t:not(.wide){position:static}
+  .sec>.c,.sec>.spec{margin-top:calc(5*var(--unit))}
+  .step-in{grid-template-columns:minmax(0,1fr);row-gap:calc(3.2*var(--unit))}
+  .spec dt{grid-column:span 4}.spec dd{grid-column:span 8}
+  .pubs time,.pubs .when{grid-column:span 3}.pubs a>span:not(.src){grid-column:span 7}.pubs .src{grid-column:span 2}
+}
+@media (max-width:768px){
+  .bar nav a:not(:last-child){display:none}
+  .hero{padding-top:calc(5*var(--unit))}
+  .hero>.full{margin-top:calc(5*var(--unit))}
+  .step{--p:calc(1.4*var(--unit))}
+  .card-foot{margin-top:calc(1.4*var(--unit))}
+  .sec{margin-top:calc(12*var(--unit))}
+  .card{padding:calc(1.4*var(--unit))}
+  .slot{aspect-ratio:4/5}
+  .hero .slot{aspect-ratio:2/3;max-height:none}
+  .spec dt,.spec dd,.pubs time,.pubs .when,.pubs a>span:not(.src),.pubs .src{grid-column:1/-1}
+  .spec dd{margin-top:.2em}
+  .pubs a{row-gap:.3em}.pubs .src{text-align:left}
+  .cta{padding-bottom:calc(12*var(--unit))}
+  .logos{gap:calc(2*var(--unit)) calc(2.8*var(--unit))}
+  .logos .apple{height:calc(2.3*var(--unit))}.logos .uber{height:calc(4.6*var(--unit));margin-block:calc(-1.4*var(--unit))}.logos .bhp{height:calc(1.55*var(--unit))}.logos .atlassian{height:calc(1.45*var(--unit))}
+  .foot span{flex-basis:100%;margin:0 0 .2em}
+  .spec dt.fig{margin-bottom:.3em}
+  .hero.plain{padding-top:calc(6*var(--unit))}
+}
+@media (prefers-reduced-motion:reduce){
+  .fan path,.fan .end{animation:none!important}
+  .step>.btns .ib{transform:none;filter:none}
+  .field i,.track i{transition-duration:.3s;transition-delay:0s}
+  .ib,.ib .icn{rotate:none!important}
+}
+
+/* ---------- product scenes: every size is in em, and one em is 1% of the scene's width.
+   Colour lives here and nowhere else on the site: a pastel field, a glass panel, and one colour per stream. ---------- */
+af-scene{position:absolute;inset:0;display:block;container-type:size;overflow:hidden;pointer-events:none;background:#DCEAF4;
+  --ink:#14202B;--sub:#5B6875;--line:rgb(20 32 43 / .1);--go:#57AE7A;--coral:#F2A98F;--idle:#B9C2C9;
+  --blue:#6FA3D8;--blue-l:#E1EDF9;--gold:#E9C063;--green:#7FC38F;--pink:#EBA0BB;--rose:#DD86A8;--lilac:#A590DD;--teal:#74BCB8}
+af-scene[name=company]{background:radial-gradient(70% 50% at 82% 4%,#F4F6E4 0,transparent 62%),linear-gradient(180deg,#C6DFF5 0%,#D9EAF5 38%,#E4F0DC 62%,#C9E3B9 100%)}
+af-scene[name=find]{background:radial-gradient(85% 70% at 88% 0%,#F6F0D4 0,transparent 60%),linear-gradient(180deg,#C5DFF6,#DCECF3 55%,#CCE6D0)}
+af-scene[name=test]{background:radial-gradient(80% 70% at 12% 6%,#FCEBCB 0,transparent 60%),linear-gradient(180deg,#F8D8C2,#F2DBE2 55%,#D9D6F1)}
+af-scene[name=approve]{background:radial-gradient(80% 70% at 82% 100%,#F7EFC8 0,transparent 60%),linear-gradient(180deg,#D2E9D4,#E2F0D9 50%,#CCE3EE)}
+.sc{position:absolute;inset:0;font-size:1cqw;line-height:1.16;color:var(--ink);font-family:var(--font-sans);--in:3.2em;--pad:3.2em;--top:2.8em;--r0:12em;--rh:13.2em;--d0:13.4em;--dh:6.4em}
+.panel{position:absolute;inset:var(--in);border-radius:2.4em;background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 1.2em 3.6em rgb(30 60 80 / .14);-webkit-backdrop-filter:blur(1.6em) saturate(1.15);backdrop-filter:blur(1.6em) saturate(1.15)}
+.panel .in{position:absolute;inset:0}
+.sc .abs{position:absolute}
+.sc .m{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
+.sc .l{display:block;will-change:transform}
+.sc .num{font-variant-numeric:tabular-nums}
+.sc .sw{display:block;overflow:hidden}
+.sc .sw .si{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.sc .ttl{font-size:4em}
+.sc .ttl.abs{left:calc(var(--pad)/4);top:calc(var(--top)/4)}
+.sc .rule{left:var(--pad);right:var(--pad);top:calc(var(--r0) + var(--i)*var(--rh));height:1px;background:var(--line)}
+
+/* the company floor: calm by default, with colour only on the team in focus */
+.floor{position:absolute;left:0;top:0;width:calc(100% - 36em);height:100%}
+.floor polygon{stroke:rgb(90 70 40 / .16);stroke-width:1.5;stroke-linejoin:round}
+.floor .shade polygon{fill:#2B5A4A;stroke:none}.floor .shade{opacity:.24;filter:url(#af-blur)}
+.floor .slab-left{fill:#D8CBB3;stroke:none}.floor .slab-right{fill:#E7DCC7;stroke:none}
+.floor .slab,.floor .lobby{fill:#FBF7EE;stroke:none}.floor .corridor{fill:#F2ECDD}
+.floor .room-floor{fill:#FFFDF8}
+.floor .hot{stroke:none;opacity:0;fill:var(--c)}
+.floor .wall .f-top{fill:#FFFFFF}.floor .wall .f-right{fill:#EFE9DC}.floor .wall .f-left{fill:#E1D8C6}
+.floor .desk .f-top{fill:#F3E6CC}.floor .desk .f-right{fill:#E5D3AE}.floor .desk .f-left{fill:#D6C198}
+.floor .screen .f-top{fill:#6E7D88}.floor .screen .f-right{fill:#59676F}.floor .screen .f-left{fill:#47545C}
+.floor .c-blue{--c:var(--blue)}.floor .c-gold{--c:var(--gold)}.floor .c-green{--c:var(--green)}.floor .c-pink{--c:var(--pink)}.floor .c-rose{--c:var(--rose)}.floor .c-lilac{--c:var(--lilac)}.floor .c-teal{--c:var(--teal)}
+.floor .chair{--cc:#A3AFB8}
+.floor[data-f=blue] .chair.c-blue,.floor[data-f=lilac] .chair.c-lilac,.floor[data-f=pink] .chair.c-pink{--cc:color-mix(in srgb,var(--c),#2F3E49 22%)}
+.floor .chair polygon{transition:fill .4s var(--ease-out)}
+.floor .chair .f-top{fill:var(--cc)}.floor .chair .f-right{fill:color-mix(in srgb,var(--cc),#2F3E49 16%)}.floor .chair .f-left{fill:color-mix(in srgb,var(--cc),#2F3E49 30%)}
+/* routes drawn the way a map draws traffic: a white casing, then green where work moves freely, orange where it slows, red where it waits */
+.floor .case,.floor .col,.floor .dash{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.floor .case{stroke:#fff;stroke-width:24;stroke-dasharray:1;stroke-dashoffset:1.02}
+.floor .col{stroke-width:13;stroke-dasharray:1;stroke-dashoffset:1.02;stroke:color-mix(in srgb,var(--sc),#C9D3DA calc(var(--mute,0)*100%))}
+.floor .dash{stroke:#fff;stroke-width:4.5;stroke-dasharray:.1 27;opacity:0}
+.floor .s-g{--sc:#4FB87F}.floor .s-o{--sc:#F29B4B}.floor .s-r{--sc:#E5484D}.floor .s-b{--sc:#3F8CF0}
+.floor .route{opacity:0}
+.floor .route .case{stroke-width:30}.floor .route .col{stroke-width:17}
+/* the reading beside the floor. Its text holds the page's sizes: nothing under 14px, nothing shouting. */
+.co.panel{inset:var(--in) var(--in) var(--in) auto;width:33em}
+.co .in{padding:2.6em;display:flex;flex-direction:column}
+.co .sw{position:relative;height:1.3em;flex:none}
+.co .ct{font-size:max(15px,1.5em);font-weight:500}
+.co .cn{font-size:3.6em;line-height:1;height:1.1em;margin-top:.5em}
+.co .cs{font-size:max(15px,1.5em);margin-top:.4em}
+.co .cq{font-size:max(14px,1.3em);color:var(--sub);margin-top:.3em}
+.co .cr{position:relative;border-top:1px solid var(--line);padding:1.15em 2em 1.15em 0;--on:0}
+.co .cr:first-of-type{margin-top:auto}
+.co .ra{font-size:max(15px,1.5em);font-weight:500}
+.co .rb{font-size:max(14px,1.35em);color:var(--sub);margin-top:.2em}
+/* the row for the route in view carries the route's red */
+.co .cr::after{content:"";position:absolute;right:0;top:50%;width:.9em;height:.9em;margin-top:-.45em;border-radius:50%;background:var(--mk,#E5484D);scale:var(--on)}
+
+/* find */
+.sc .frow{left:0;right:0;top:0;height:var(--rh);--pos:0;--dy:0;--name:calc(var(--pad) + 6em);transform:translateY(calc(var(--r0) + var(--pos)*var(--rh) + var(--dy)*1em))}
+.sc .frow .hl{position:absolute;left:calc(var(--pad) - 1.5em);right:calc(var(--pad) - 1.5em);top:.7em;bottom:.7em;border-radius:1.6em;background:var(--blue-l);opacity:0}
+.sc .frow .rk{position:absolute;left:calc(var(--pad)/2.2);top:1.25em;font-size:2.2em;color:var(--sub)}
+.sc .frow .nm{position:absolute;left:calc(var(--name)/3.4);top:.7em;font-size:3.4em;font-weight:500;white-space:nowrap}
+.sc .frow .fa{position:absolute;left:calc(var(--name)/2.1);top:3.45em;font-size:2.1em;color:var(--sub);white-space:nowrap}
+.sc .frow .vl{position:absolute;right:calc(var(--pad)/3.6);top:.62em;font-size:3.6em}
+.sc .frow .yr{position:absolute;right:calc(var(--pad)/2.1);top:3.45em;font-size:2.1em;color:var(--sub)}
+.sc .frow .tr{position:absolute;left:var(--name);right:var(--pad);bottom:1.9em;height:.6em;border-radius:.3em;background:var(--line);overflow:hidden}
+.sc .tr i{position:absolute;inset:0;border-radius:inherit;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.sc .frow.c-blue .tr i{background:var(--blue)}.sc .frow.c-lilac .tr i{background:var(--lilac)}.sc .frow.c-pink .tr i{background:var(--pink)}
+
+/* test: two bars, the week with a mark for each moment, the moment in words, then the week's total */
+.sc .lane{left:var(--pad);right:var(--pad);opacity:0}
+.sc .lane.a{top:11.6em}.sc .lane.b{top:19.6em}
+.sc .lane .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:2.2em}
+.sc .lane .n{font-weight:500}
+.sc .lane .tr{display:block;position:relative;height:1.8em;margin-top:1.2em;border-radius:.9em;background:var(--line);overflow:hidden}
+.sc .lane.a .tr i{background:var(--coral)}.sc .lane.b .tr i{background:var(--go)}
+.sc .wk{left:calc(var(--pad) + 1.7em);right:calc(var(--pad) + 1.7em);top:31.6em;height:2px;background:var(--line);opacity:0}
+.sc .wk .tf{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.sc .wk .mk{position:absolute;top:1px;translate:-50% -50%;display:grid;justify-items:center}
+.sc .wk .nd{--on:0;--kc:var(--go);display:grid;place-items:center;width:3.4em;height:3.4em;border-radius:50%;background:color-mix(in srgb,var(--kc) calc(var(--on)*100%),#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) calc(var(--on)*100%),var(--idle))}
+.sc .wk .nd svg{width:66%;height:66%;fill:none;stroke:color-mix(in srgb,#fff calc(var(--on)*100%),var(--idle));stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sc .wk .k-slow .nd{--kc:var(--gold)}.sc .wk .k-even .nd{--kc:var(--idle)}.sc .wk .k-caught .nd{--kc:var(--ink)}
+.sc .wk b{position:absolute;top:2.1em;font-weight:400;font-size:2.1em;color:var(--sub);white-space:nowrap}
+.sc .note{left:var(--pad);top:40.4em;width:52em;height:7em}
+.sc .note .si{font-size:2.6em;line-height:1.2;white-space:normal;width:100%;color:var(--sub)}
+.sc .saved{right:var(--pad);top:39.6em;text-align:right}
+.sc .saved .big{font-size:5.2em;line-height:1.05}
+.sc .c2{font-size:2.1em;color:var(--sub);margin-top:.4em}
+
+/* approve: the stage at the left, the documents it has written at the right */
+.sc .stage{left:var(--pad);top:14em;width:38em;height:8em}
+.sc .stage .si{font-size:6em;line-height:1.1}
+.sc .count{left:var(--pad);top:22.6em;width:30em;height:3em}
+.sc .count .si{font-size:2.1em;color:var(--sub)}
+.sc .doc{left:46em;right:var(--pad);top:calc(var(--d0) + var(--i)*var(--dh));height:var(--dh);display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);opacity:0}
+.sc .doc .n{font-size:2.3em;font-weight:500}
+/* a mark that is on: ink, a circle, with its tick. Off, it is an empty rounded square. */
+.sc .tg{--on:0;display:grid;place-items:center;width:3em;height:3em;border-radius:calc(.8em + var(--on)*.7em);background:color-mix(in srgb,var(--ink) calc(var(--on)*100%),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) calc(var(--on)*100%),var(--idle))}
+.sc .tg svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:var(--on)}
+
+/* a tall scene (a phone): the canvas is 50em wide, so text holds 14px or more at a 322px card */
+@container (max-aspect-ratio: 1/1){
+  .sc{font-size:2cqw;--in:1.8em;--pad:2.4em;--top:2.2em;--r0:10.4em;--rh:15.2em;--d0:19.8em;--dh:6.1em}
+  .floor .case{stroke-width:34}.floor .col{stroke-width:19}.floor .dash{stroke-width:7;stroke-dasharray:.1 40}
+  .floor .route .case{stroke-width:42}.floor .route .col{stroke-width:25}
+  .floor{width:100%;height:calc(100% - 45.6em)}
+  .co.panel{inset:auto var(--in) var(--in) var(--in);width:auto;height:42.4em}
+  .co .in{padding:2.4em}
+  .co .ct{font-size:2.3em}.co .cn{font-size:4.4em;margin-top:.35em}.co .cs{font-size:2.2em}.co .cq{display:none}
+  .co .cr{padding:.9em 2em .9em 0}.co .ra{font-size:2.3em}.co .rb{font-size:2.2em}
+  .sc .frow{--name:calc(var(--pad) + 4em)}
+  .sc .frow .hl{left:calc(var(--pad) - 1.2em);right:calc(var(--pad) - 1.2em)}
+  .sc .frow .rk{top:1.35em}
+  .sc .frow .nm{font-size:2.8em;left:calc(var(--name)/2.8);top:1em}
+  .sc .frow .vl{font-size:2.4em;right:calc(var(--pad)/2.4);top:1.3em}
+  .sc .frow .fa{font-size:2.2em;left:calc(var(--name)/2.2);top:2.95em}
+  .sc .frow .yr{display:none}
+  .sc .frow .tr{bottom:3em}
+  .sc .lane.a{top:9.6em}.sc .lane.b{top:18em}
+  .sc .wk{top:29.8em;left:calc(var(--pad) + 1.9em);right:calc(var(--pad) + 1.9em)}
+  .sc .wk .nd{width:3.8em;height:3.8em}
+  .sc .wk b{font-size:2.2em;top:2.2em}
+  .sc .note{top:38.6em;width:auto;right:var(--pad);height:10.4em}
+  .sc .note .si{font-size:2.6em}
+  .sc .saved{right:auto;left:var(--pad);top:46.6em;text-align:left}
+  .sc .saved .big{font-size:5em}
+  .sc .c2{font-size:2.2em}
+  .sc .stage{top:8.4em;height:6.2em}
+  .sc .stage .si{font-size:4.6em}
+  .sc .count{top:14.6em}
+  .sc .count .si{font-size:2.2em}
+  .sc .doc{left:var(--pad)}
+  .sc .doc .n{font-size:2.5em}
+}
