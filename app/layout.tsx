@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/" },
   icons: { icon: [{ url: "/design/afterflow/logo/favicon.svg", type: "image/svg+xml" }, { url: "/favicon/favicon.ico", sizes: "any" }] },
-  openGraph: { type: "website", siteName: "Afterflow", title: "Afterflow", description, url: "/", images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Afterflow simulates your company." }] },
-  twitter: { card: "summary_large_image", title: "Afterflow", description, images: ["/opengraph-image.png"] },
+  openGraph: { type: "website", siteName: "Afterflow", title: "Afterflow", description, url: "/", images: [{ url: "/opengraph-image.png?v=2", width: 1200, height: 630, alt: "Afterflow simulates your company." }] },
+  twitter: { card: "summary_large_image", title: "Afterflow", description, images: ["/opengraph-image.png?v=2"] },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
