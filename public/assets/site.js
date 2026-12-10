@@ -102,7 +102,9 @@ const openStep=(i,first)=>{cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>
   if(!first)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
 steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)stepGo(i)});
   const v=$('[data-film]',li),bar=$('.prog i',li);
-  v.addEventListener('ended',()=>{if(cur===i)stepGo((i+1)%steps.length)});
+  /* a scene that ends opens the next step; after the last, the steps start again, except while they hold, where the last step
+     keeps its final frame so scrolling on leaves the section instead of going back to Find */
+  v.addEventListener('ended',()=>{if(cur===i)stepGo((i+1)%steps.length,true)});
   const prog=()=>{if(cur===i&&v.duration)bar.style.transform=`scaleX(${v.currentTime/v.duration})`;requestAnimationFrame(prog)};requestAnimationFrame(prog)});
 $$('[data-step-lines]').forEach(el=>el.classList.add('on'));
 stepGo=openStep;
@@ -123,7 +125,8 @@ if(steps.length)openStep(0,true);
   const film=i=>$('[data-film]',steps[i]),depth=()=>pinTop-track.getBoundingClientRect().top,held=d=>run&&d>=0&&d<=run;
   stepPlace=()=>{list.style.top=run&&byCard?pinTop-cur*rowH+'px':''};
   /* a tap or a finished scene: inside the hold, go to the start of that step's stretch */
-  stepGo=i=>{const d=depth();if(!held(d)){openStep(i);return}
+  stepGo=(i,ended)=>{const d=depth();if(!held(d)){openStep(i);return}
+    if(ended&&i<cur)return;
     const y=scrollY+(i*run/steps.length+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
   const settle=()=>{moving=false;const v=film(cur);if(v._scrub){v._scrub=false;sync(v)}};
   const onScroll=()=>{if(!run)return;const d=depth();
