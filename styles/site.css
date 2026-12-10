@@ -217,7 +217,7 @@ footer{border-top:1px solid var(--color-hairline);padding-block:calc(3*var(--uni
   .hero>.full{margin-top:calc(5*var(--unit))}
   /* a phone: the same rows and frosted open card as on a wider screen. The button sits as far from the card's top as from
      its side, the scene keeps its own frame, and its corners follow the card's */
-  .steps.pin{top:calc(var(--bar) + .4*var(--unit))}
+  .steps.pin{top:var(--bar)}
   .step{--p:calc(1.4*var(--unit));--size-button:var(--size-target);--hd0:calc(5.6*var(--unit))}
   .step .slot{aspect-ratio:5/4}
   .step-in{row-gap:calc(2*var(--unit))}

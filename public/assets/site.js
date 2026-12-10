@@ -102,8 +102,8 @@ const openStep=(i,first)=>{cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>
   if(!first)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
 steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)stepGo(i)});
   const v=$('[data-film]',li),bar=$('.prog i',li);
-  /* a scene that ends opens the next step; after the last, the steps start again, except while they hold, where the last step
-     keeps its final frame so scrolling on leaves the section instead of going back to Find */
+  /* a scene that ends opens the next step only inside the hold, and never wraps back to Find. Anywhere else it keeps its last frame,
+     and a step opens only when someone taps it, so the steps never cycle on their own */
   v.addEventListener('ended',()=>{if(cur===i)stepGo((i+1)%steps.length,true)});
   const prog=()=>{if(cur===i&&v.duration)bar.style.transform=`scaleX(${v.currentTime/v.duration})`;requestAnimationFrame(prog)};requestAnimationFrame(prog)});
 $$('[data-step-lines]').forEach(el=>el.classList.add('on'));
@@ -127,7 +127,7 @@ if(steps.length)openStep(0,true);
   /* a tap or a finished scene: inside the hold, go to the start of that step's stretch */
   /* where the steps hold, the scroll decides the open step everywhere around them, so nothing opens on its own: a finished scene
      opens the next only inside the hold and never wraps to Find, and a tap moves the scroll to that step's stretch */
-  stepGo=(i,ended)=>{if(!run){openStep(i);return}const d=depth();
+  stepGo=(i,ended)=>{if(!run){if(!ended)openStep(i);return}const d=depth();
     if(ended&&(!held(d)||i<cur))return;
     const y=scrollY+(i*run/steps.length+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
   const settle=()=>{moving=false;const v=film(cur);if(v._scrub){v._scrub=false;sync(v)}};
@@ -143,7 +143,7 @@ if(steps.length)openStep(0,true);
       v.currentTime=f>=f0?t0+(f0<1?(f-f0)/(1-f0):0)*(v.duration-t0):f0>0?t0*f/f0:0}
     clearTimeout(rest);rest=setTimeout(settle,140)};
   const fit=()=>{track.style.minHeight='';list.style.top='';run=0;list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
-    const room=(sv.offsetHeight||innerHeight)-pinTop-4,closed=steps.find((li,j)=>j!==cur);rowH=closed?closed.offsetHeight:0;
+    const room=(sv.offsetHeight||innerHeight)-pinTop,closed=steps.find((li,j)=>j!==cur);rowH=closed?closed.offsetHeight:0;
     const tallest=Math.max(...steps.map(li=>$('.step-in',li).offsetHeight)),body=$('.step-body',steps[cur]).offsetHeight;
     const h=list.offsetHeight-body+tallest,card=steps[cur].offsetHeight-body+tallest;
     byCard=h>room;
