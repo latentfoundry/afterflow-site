@@ -96,10 +96,10 @@ const movers=steps.map((li,j)=>{const body=$('.step-body',li),inn=$('.step-in',l
 /* stepGo is how a tap or a finished scene asks for a step. While the steps hold, the scroll position decides which step is open,
    so stepGo moves the scroll there; anywhere else it opens the step itself. */
 let stepPlace=null,stepGo=null;
-const openStep=(i,first)=>{cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
+const openStep=(i,first,quiet)=>{cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
     const v=$('[data-film]',li),pb=$('[data-act=pause]',li);pb.tabIndex=on?0:-1;pb.setAttribute('aria-hidden',!on);if(on){if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
     if(first)movers[j].set(on?1:0);else movers[j].go(on?1:0);sync(v)});
-  if(!first)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
+  if(!first&&!quiet)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
 steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)stepGo(i)});
   const v=$('[data-film]',li),bar=$('.prog i',li);
   /* a scene that ends opens the next step only inside the hold, and never wraps back to Find. Anywhere else it keeps its last frame,
@@ -119,7 +119,7 @@ if(steps.length)openStep(0,true);
    at the top: the rows above it slide under the bar and the rows below it show as far as the screen allows.
    The track is as tall as the list at its tallest plus the stretch it holds for, so the list can stay put inside it. ---------- */
 {const list=steps.length?steps[0].parentElement:null,track=list&&list.parentElement;
- if(track&&track.classList.contains('steps-track')){let run=0,zone=null,pinTop=0,rowH=0,byCard=false,width=0,t0=0,f0=0,rest=0,moving=false;
+ if(track&&track.classList.contains('steps-track')){let run=0,zone=null,pinTop=0,rowH=0,byCard=false,width=0,t0=0,f0=0,rest=0,moving=false,lastY=0,lastT=0,speed=0,raf=0,tick=0;
   /* the small viewport: what is left when a phone browser shows all its bars */
   const sv=document.createElement('i');sv.style.cssText='position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(sv);
   const film=i=>$('[data-film]',steps[i]),depth=()=>pinTop-track.getBoundingClientRect().top,held=d=>run&&d>=0&&d<=run;
@@ -130,17 +130,26 @@ if(steps.length)openStep(0,true);
   stepGo=(i,ended)=>{if(!run){if(!ended)openStep(i);return}const d=depth();
     if(ended&&(!held(d)||i<cur))return;
     const y=scrollY+(i*run/steps.length+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
-  const settle=()=>{moving=false;const v=film(cur);if(v._scrub){v._scrub=false;sync(v)}};
+  /* the scene's time glides toward where the scroll puts it, so a fast flick reads as a quick fast-forward or rewind, never a jump.
+     It closes about nine tenths of the gap every quarter second. */
+  const follow=now=>{raf=0;const v=film(cur),dt=Math.min(.05,(now-tick)/1000)||1/60;tick=now;if(v._goal==null)return;
+    const gap=v._goal-v.currentTime;if(Math.abs(gap)<.01){v.currentTime=v._goal;return}
+    v.currentTime=v.currentTime+gap*(1-Math.exp(-dt*9));raf=requestAnimationFrame(follow)};
+  const glide=(v,t)=>{v._goal=t;if(!raf){tick=performance.now();raf=requestAnimationFrame(follow)}};
+  const settle=()=>{moving=false;const v=film(cur);v._goal=null;cancelAnimationFrame(raf);raf=0;if(v._scrub){v._scrub=false;sync(v)}};
   const onScroll=()=>{if(!run)return;const d=depth();
     /* above the hold Find is open, past it Approve stays open on its last frame, so scrolling back runs Approve, Test, Find */
-    if(!held(d)){zone=null;if(moving)settle();const want=d<0?0:steps.length-1;if(cur!==want)openStep(want);return}
+    /* how fast the reader is scrolling, in screens a second: past one and a half, steps change without the text's line rise */
+    const now=performance.now(),y=scrollY;if(now-lastT<200)speed=Math.abs(y-lastY)/Math.max(1,now-lastT)*1000/innerHeight;else speed=0;lastY=y;lastT=now;
+    const quiet=speed>1.5;
+    if(!held(d)){zone=null;if(moving)settle();const want=d<0?0:steps.length-1;if(cur!==want)openStep(want,false,quiet);return}
     const seg=run/steps.length,i=Math.min(steps.length-1,Math.floor(d/seg)),f=clamp(d/seg-i),v=film(i);
     if(i!==zone||i!==cur){if(zone!==null&&zone!==i){const o=film(zone);o._scrub=false}
-      zone=i;if(i!==cur)openStep(i);t0=f*v.duration;f0=f;moving=true}
+      zone=i;if(i!==cur){const from=cur;openStep(i,false,quiet);v.currentTime=i>from?0:v.duration}t0=f*v.duration;f0=f;moving=true}
     else if(!moving){moving=true;t0=v.currentTime;f0=f}
     /* from where the scene was when the scroll began, on to its end at the end of the stretch, or back to its start at the start */
     if(!RM&&!v._held){v._scrub=true;sync(v);
-      v.currentTime=f>=f0?t0+(f0<1?(f-f0)/(1-f0):0)*(v.duration-t0):f0>0?t0*f/f0:0}
+      glide(v,f>=f0?t0+(f0<1?(f-f0)/(1-f0):0)*(v.duration-t0):f0>0?t0*f/f0:0)}
     clearTimeout(rest);rest=setTimeout(settle,140)};
   const fit=()=>{track.style.minHeight='';list.style.top='';run=0;list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
     const room=(sv.offsetHeight||innerHeight)-pinTop,closed=steps.find((li,j)=>j!==cur);rowH=closed?closed.offsetHeight:0;
