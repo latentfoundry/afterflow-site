@@ -60,7 +60,7 @@ export default function Home() {
             <p className="text-lead" data-rise="">Reinforcement learning taught machines to drive. Afterflow uses it to teach companies to change.</p>
           </div>
           <Spec rows={[
-            ["Ontology", "A model of how work moves through your company, built from a few exports and interviews."],
+            ["Ontology", "A model of how work moves through your company, built from a few exports, read-only connectors and interviews."],
             ["Simulation", "Each change runs there against doing nothing, across thousands of futures."],
             ["Learning", "Agents train in it, and each forecast is scored against what happened."],
           ]} />

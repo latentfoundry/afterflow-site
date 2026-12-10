@@ -60,14 +60,15 @@ SCENES.company={dur:8.8,poster:7.6,free:true,
   if(t<A+.2||!st.built){st.boxes.forEach((g,i)=>{const p=out(seg(t,.08+i/N*.6,.5));g.style.opacity=p;g.style.transform=`translateY(${(p-1)*90}px)`});st.built=t>=A+.2}
   const tt=Math.max(0,t-A),tc=tt%D,lap=Math.floor(tt/D),bounds=[[0,2.4],[2.4,4.8],[4.8,D]],W=bounds.map(()=>0),L=bounds.map(()=>0);
   bounds.forEach(([a,b],f)=>{L[f]=tc-a;W[f]=tc>=a&&tc<b?Math.min(seg(tc,a,.5),1-seg(tc,b-.4,.4)):0});
-  const foc=Math.max(W[1],W[2]);let on='';
+  /* the floor stays muted from the first route until the loop ends, so it does not regain its colours while one route hands over to the next */
+  const foc=tc>=bounds[1][0]?Math.min(seg(tc,bounds[1][0],.5),1-seg(tc,D-.4,.4)):0;let on='';
   st.net.forEach((r,i)=>{const p=flow(seg(t,A-.7+i*.05,1.2));r.case.style.strokeDashoffset=r.col.style.strokeDashoffset=1.02-1.02*p;r.dash.style.strokeDashoffset=-t*SP[r.sev];r.dash.style.opacity=seg(t,A+.6,.5)*(1-foc)});
   st.gNet.style.setProperty('--mute',foc);
   const hot={},rowOn=[0,0,0],rowW=[0,0,0];
-  st.focus.forEach((f,i)=>{const w=W[i+1],l=L[i+1],row=0;if(w>.5)on=f.c;hot[f.name]=Math.max(hot[f.name]||0,.5*w);f.g.style.opacity=w;
+  st.focus.forEach((f,i)=>{const w=W[i+1],l=L[i+1],row=0;if(foc>.5)on=f.c;hot[f.name]=Math.max(hot[f.name]||0,.5*foc);f.g.style.opacity=w;
    const drawn=flow(seg(l,.1,1.2))*f.tot;let before=0;
    f.parts.forEach(p=>{const q=clamp((drawn-before)/p.len);before+=p.len;p.case.style.strokeDashoffset=p.col.style.strokeDashoffset=1.02-1.02*q;p.dash.style.strokeDashoffset=-t*SP[p.sev];p.dash.style.opacity=q>=1?1:0});
-   rowOn[row]=Math.max(rowOn[row],w*seg(l,.9,.35));rowW[row]=Math.max(rowW[row],w)});
+   rowOn[row]=Math.max(rowOn[row],w*seg(l,.9,.35));rowW[row]=Math.max(rowW[row],foc)});
   for(const n in st.hot)st.hot[n].style.opacity=hot[n]||0;
   if(st.on!==on){st.on=on;st.svg.dataset.f=on}
   /* the heading, the figure and its two lines swap behind their masks when the agent's result arrives, and swap back as the loop restarts */

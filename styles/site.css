@@ -250,8 +250,9 @@ af-scene[name=approve]{background:radial-gradient(80% 70% at 82% 100%,#F7EFC8 0,
 .floor .chair .f-top{fill:var(--cc)}.floor .chair .f-right{fill:color-mix(in srgb,var(--cc),#2F3E49 16%)}.floor .chair .f-left{fill:color-mix(in srgb,var(--cc),#2F3E49 30%)}
 /* routes drawn the way a map draws traffic: a white casing, then green where work moves freely, orange where it slows, red where it waits */
 .floor .case,.floor .col,.floor .dash{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.floor .case{stroke:#fff;stroke-width:24;stroke-dasharray:1;stroke-dashoffset:1.02}
-.floor .col{stroke-width:13;stroke-dasharray:1;stroke-dashoffset:1.02;stroke:color-mix(in srgb,var(--sc),#C9D3DA calc(var(--mute,0)*100%))}
+/* a road is drawn as one dash of its own length; the gap is twice that, so no part of the next dash shows before it starts drawing */
+.floor .case{stroke:#fff;stroke-width:24;stroke-dasharray:1 2;stroke-dashoffset:1.02}
+.floor .col{stroke-width:13;stroke-dasharray:1 2;stroke-dashoffset:1.02;stroke:color-mix(in srgb,var(--sc),#C9D3DA calc(var(--mute,0)*100%))}
 .floor .dash{stroke:#fff;stroke-width:4.5;stroke-dasharray:.1 27;opacity:0}
 .floor .s-g{--sc:#4FB87F}.floor .s-o{--sc:#F29B4B}.floor .s-r{--sc:#E5484D}.floor .s-b{--sc:#3F8CF0}
 .floor .route{opacity:0}
