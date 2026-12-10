@@ -137,7 +137,7 @@ h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wra
 .sw2 svg{display:block;width:var(--size-icon-small);height:var(--size-icon-small);color:var(--color-text)}
 .pubs a:focus-visible::before{opacity:1}
 .pubs a:focus-visible .sw2>span{transform:translateY(-135%)}.pubs a:focus-visible .sw2>span+span{transform:none}
-.pubs time,.pubs .when{grid-column:span 2}.pubs a>span:not(.src){grid-column:span 3}
+.pubs time,.pubs .when{grid-column:span 2}.pubs a>span:not(.src,.when){grid-column:span 3}
 .pubs time,.pubs .when,.pubs .src{font:var(--text-caption);color:var(--color-text-secondary);transition:color var(--duration-state) var(--ease-state)}
 .pubs .src{text-align:right}
 
@@ -181,7 +181,7 @@ footer{border-top:1px solid var(--color-hairline);padding-block:calc(3*var(--uni
   .sec>.c,.sec>.spec{margin-top:calc(5*var(--unit))}
   .step-in{grid-template-columns:minmax(0,1fr);row-gap:calc(3.2*var(--unit))}
   .spec dt{grid-column:span 4}.spec dd{grid-column:span 8}
-  .pubs time,.pubs .when{grid-column:span 3}.pubs a>span:not(.src){grid-column:span 7}.pubs .src{grid-column:span 2}
+  .pubs time,.pubs .when{grid-column:span 3}.pubs a>span:not(.src,.when){grid-column:span 7}.pubs .src{grid-column:span 2}
 }
 @media (max-width:768px){
   .bar nav a:not(:last-child){display:none}
@@ -193,7 +193,7 @@ footer{border-top:1px solid var(--color-hairline);padding-block:calc(3*var(--uni
   .card{padding:calc(1.4*var(--unit))}
   .slot{aspect-ratio:4/5}
   .hero .slot{aspect-ratio:2/3;max-height:none}
-  .spec dt,.spec dd,.pubs time,.pubs .when,.pubs a>span:not(.src),.pubs .src{grid-column:1/-1}
+  .spec dt,.spec dd,.pubs time,.pubs .when,.pubs a>span:not(.src,.when),.pubs .src{grid-column:1/-1}
   .spec dd{margin-top:.2em}
   .pubs a{row-gap:.3em}.pubs .src{text-align:left}
   .cta{padding-bottom:calc(12*var(--unit))}
