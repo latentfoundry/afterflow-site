@@ -93,8 +93,9 @@ $$('[data-controls]').forEach(g=>{const v=$('[data-film]',g);
 /* a step's glass, its inset and the rules beside it follow how far it is open */
 const movers=steps.map((li,j)=>{const body=$('.step-body',li),inn=$('.step-in',li),next=steps[j+1];
   return new Mover(p=>{body.style.height=p*inn.offsetHeight+'px';inn.style.opacity=clamp((p-.2)/.6);const o=clamp(p).toFixed(3);li.style.setProperty('--o',o);if(next)next.style.setProperty('--po',o)},to=>{body.style.height=to?'auto':'0px'})});
-const openStep=(i,first)=>{cur=i;steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
-    const v=$('[data-film]',li);if(on){if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
+let stepPlace=null;
+const openStep=(i,first)=>{cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
+    const v=$('[data-film]',li),pb=$('[data-act=pause]',li);pb.tabIndex=on?0:-1;pb.setAttribute('aria-hidden',!on);if(on){if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
     if(first)movers[j].set(on?1:0);else movers[j].go(on?1:0);sync(v)});
   if(!first)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
 steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)openStep(i)});
@@ -103,6 +104,30 @@ steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==c
   const prog=()=>{if(cur===i&&v.duration)bar.style.transform=`scaleX(${v.currentTime/v.duration})`;requestAnimationFrame(prog)};requestAnimationFrame(prog)});
 $$('[data-step-lines]').forEach(el=>el.classList.add('on'));
 if(steps.length)openStep(0,true);
+
+/* ---------- fast scrollers: the steps hold under the bar while scrolling moves through Find, Test and Approve.
+   Left alone, each scene still opens the next when it ends.
+   Where the whole list fits on screen it holds as it is. Where only the open card fits (a phone), the list holds with the open card
+   at the top: the rows above it slide under the bar and the rows below it show as far as the screen allows.
+   The track is as tall as the list at its tallest plus the stretch it holds for, so the list can stay put inside it. ---------- */
+{const list=steps.length?steps[0].parentElement:null,track=list&&list.parentElement;
+ if(track&&track.classList.contains('steps-track')){let run=0,last=null,pinTop=0,rowH=0,byCard=false,width=0;
+  /* the small viewport: what is left when a phone browser shows all its bars */
+  const sv=document.createElement('i');sv.style.cssText='position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(sv);
+  stepPlace=()=>{list.style.top=run&&byCard?pinTop-cur*rowH+'px':''};
+  const onScroll=()=>{if(!run)return;const d=pinTop-track.getBoundingClientRect().top;
+    if(d<0||d>run){last=null;return}
+    const i=Math.min(steps.length-1,Math.floor(d/(run/steps.length)));if(i!==last){last=i;if(i!==cur)openStep(i)}};
+  const fit=()=>{track.style.minHeight='';list.style.top='';run=0;list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
+    const room=(sv.offsetHeight||innerHeight)-pinTop-4,closed=steps.find((li,j)=>j!==cur);rowH=closed?closed.offsetHeight:0;
+    const tallest=Math.max(...steps.map(li=>$('.step-in',li).offsetHeight)),body=$('.step-body',steps[cur]).offsetHeight;
+    const h=list.offsetHeight-body+tallest,card=steps[cur].offsetHeight-body+tallest;
+    byCard=h>room;
+    if(card>room){list.classList.remove('pin');return}
+    run=(sv.offsetHeight||innerHeight)*1.2;track.style.minHeight=h+run+'px';stepPlace();onScroll()};
+  /* a phone's bars come and go as it scrolls, which changes the window's height but not its width: only a new width is a new layout */
+  const refit=()=>{if(innerWidth!==width){width=innerWidth;fit()}};
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',refit);(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{width=innerWidth;fit()})}}
 
 /* ---------- the field of 432 entries: the first tenth is shaded, and ours is the 44th ---------- */
 {const f=$('#field');if(f){let h='';for(let i=0;i<432;i++)h+=`<i style="--i:${i}"${i===43?' class="us"':i<43?' class="top"':''}></i>`;f.innerHTML=h}}

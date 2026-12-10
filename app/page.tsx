@@ -45,7 +45,7 @@ export default function Home() {
           <div className="full" data-intro="card" data-controls="">
             <figure className="card frost" data-scene="company">
               <div className="slot">
-                <af-scene data-film="" name="company" loop="" role="img" aria-label="A simulated service-delivery floor. Work moves between teams, and one team at a time shows where its work waits." />
+                <af-scene data-film="" name="company" loop="" role="img" aria-label="A simulated service-delivery floor. One ticket goes from the desk to the wrong team, waits there, and takes 25 hours to resolve. With a routing agent at the desk, the same ticket goes straight to the right team and takes 9 hours." />
               </div>
               <figcaption className="card-foot"><span className="btns"><PauseButton /></span></figcaption>
             </figure>
@@ -68,7 +68,8 @@ export default function Home() {
 
         <section className="sec grid" id="how">
           <div className="t wide"><Title ink="Afterflow takes an AI change" grey="from first finding to sign-off." /></div>
-          <ol className="steps full" data-rise="">
+          <div className="full steps-track">
+          <ol className="steps" data-rise="">
             {STEPS.map((s, i) => (
               <li className="step" data-controls="" data-scene={s.scene} key={s.name}>
                 <span className="glass frost" aria-hidden="true" />
@@ -89,6 +90,7 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          </div>
         </section>
 
         <section className="sec grid" id="trust">

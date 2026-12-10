@@ -141,6 +141,7 @@
     --grid-columns: 4;
     --grid-gutter: 0.625rem;
     --grid-padding: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    --radius-card: calc(2.4 * var(--unit));                  /* 24px: a phone card is narrow, so its corner is smaller */
     --radius-card-open: calc(3.2 * var(--unit));
     --duration-flow: 0.8s;
   }

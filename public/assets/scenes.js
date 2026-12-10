@@ -22,7 +22,8 @@ const setSwap=(m,pos)=>m.items.forEach((e,i)=>{const d=clamp(i-pos,-1,1);e.style
 const swapPos=(t,T)=>{let pos=-1;T.forEach((at,k)=>{if(t>=at)pos=k-1+flow(seg(t,at,1.2))});return pos};
 /* things fade in and rise, 0.72s on the flow curve */
 const riseIn=(e,t,at,dist=3)=>{const p=flow(seg(t,at,.72));e.style.opacity=p;e.style.translate=`0 ${(1-p)*dist}em`};
-const hm=v=>{const H=Math.floor(v+1e-6),M=Math.round((v-H)*60);return M?`${H} h ${M} min`:`${H} h`};
+/* hours and minutes, rounded to the minute first so 25.999 h reads 26 h, never 25 h 60 min */
+const hm=v=>{const t=Math.round(v*60),H=Math.floor(t/60),M=t%60;return M?`${H} h ${M} min`:`${H} h`};
 /* text has no exit move: the block it sits in fades out in 0.35s */
 const fade=(el,t,dur)=>{el.style.opacity=1-seg(t,dur-.4,.35)};
 const wrap=r=>{const p=h('div','panel'),i=h('div','in');p.appendChild(i);r.appendChild(p);return i};
@@ -184,7 +185,8 @@ SCENES.approve={dur:9.4,poster:8.6,
   const S=[['Found',['Problem statement']],['Simulated',['Business case','AI impact assessment']],['Build',['Solution design','Change request for CAB']],['Live',['Runbook and handover']]];
   st.T=S.map((_,k)=>1.1+k*1.7);
   root.append(st.title=line('ttl abs','Ticket routing agent'),st.stage=swapBox('stage abs',S.map(x=>x[0])),st.count=swapBox('count abs num',S.map((x,i)=>`Stage ${i+1} of 4`)));
-  let n=0;st.docs=[];S.forEach(([name,ds],si)=>ds.forEach((d,j)=>{const e=h('div','doc abs');e.style.setProperty('--i',n++);
+  /* --k counts the first document of each stage: a small scene shows only those */
+  let n=0,k=0;st.docs=[];S.forEach(([name,ds],si)=>ds.forEach((d,j)=>{const e=h('div','doc abs'+(j?' more':''));e.style.setProperty('--i',n++);if(!j)e.style.setProperty('--k',k++);
    const o={e,at:st.T[si]+.5+j*.3,nm:line('n',d),tg:h('i','tg','<svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.5 7.4-7.5"/></svg>')};e.append(o.nm,o.tg);root.appendChild(e);st.docs.push(o)}));return st},
  render(st,t){lineIn(st.title,t,.1);setSwap(st.stage,swapPos(t,st.T));setSwap(st.count,swapPos(t-.075,st.T));
   st.docs.forEach(d=>{d.e.style.opacity=seg(t,d.at-.1,.3);lineIn(d.nm,t,d.at);
@@ -201,7 +203,9 @@ customElements.define('af-scene',class extends HTMLElement{
  get currentTime(){return this._d.free?this._t%this._d.dur:this._t}
  set currentTime(v){this._t=v;this._draw()}
  play(){if(!this.paused)return Promise.resolve();this.paused=false;if(RM&&!this._ran)this._t=0;this._ran=true;let last=performance.now();const D=this._d.dur;
-  const tick=now=>{if(this.paused)return;this._t+=Math.min(.05,(now-last)/1000);last=now;
+  /* a device that cannot keep up for about 45 frames running gets the lighter picture: no blurred shadow, no blur behind the panel */
+  const tick=now=>{if(this.paused)return;const dt=(now-last)/1000;this._t+=Math.min(.05,dt);last=now;
+   this._ema=this._ema==null?dt:this._ema*.9+dt*.1;this._slow=this._ema>.024?(this._slow||0)+1:0;if(this._slow>45)this.classList.add('lite');
    if(!this._d.free&&this._t>=D){if(this.hasAttribute('loop'))this._t-=D;else{this._t=D;this._draw();this.paused=true;this.dispatchEvent(new Event('ended'));return}}
    this._draw();this._raf=requestAnimationFrame(tick)};this._raf=requestAnimationFrame(tick);return Promise.resolve()}
  pause(){this.paused=true;cancelAnimationFrame(this._raf)}});

@@ -43,6 +43,8 @@ h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wra
 .ib{display:grid;place-items:center;width:var(--size-button);background:var(--color-surface);overflow:hidden;
   transition:scale .3s var(--ease-press),border-radius .28s var(--ease-state),background-color .3s var(--ease-state),color .3s var(--ease-state),rotate .8s var(--spring-turn,var(--ease-press))}
 .ib svg,.btn svg{width:var(--size-icon);height:var(--size-icon);display:block}
+/* an icon button keeps the guide's shape at any size: a 15px corner on a 54px square, and in proportion below that */
+.ib{border-radius:min(var(--radius-button),calc(var(--size-button)*.28))}
 .ib .icn{display:block;transition:rotate .8s var(--spring-turn,var(--ease-press))}
 /* a button that is on: ink, a circle, a quarter turn. Its icon stays upright. */
 .ib.on{background:var(--color-selected);color:var(--color-on-selected);border-radius:50%;rotate:-90deg}
@@ -78,8 +80,11 @@ h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wra
 .hero.plain .text-lead{margin-top:calc(3.2*var(--unit));color:var(--color-text-secondary)}
 
 /* ---------- a card: surface grey, the product screen inside it, its name at the bottom left ---------- */
-.card{background:var(--color-surface);border-radius:var(--radius-card);padding:calc(2*var(--unit));display:flex;flex-direction:column}
-.slot{position:relative;aspect-ratio:16/10;flex:none;border-radius:calc(1.2*var(--unit));overflow:hidden}
+.card{--cp:calc(2*var(--unit));background:var(--color-surface);border-radius:var(--radius-card);padding:var(--cp);display:flex;flex-direction:column}
+/* corners are concentric: a corner inside another is the outer corner less the space between them, so the gap stays even
+   all the way round. --sr carries a picture's corner into the scene, whose panel takes the same rule. */
+.slot{--sr:calc(1.2*var(--unit));position:relative;aspect-ratio:16/10;flex:none;border-radius:var(--sr);overflow:hidden}
+.card .slot{--sr:calc(var(--radius-card) - var(--cp))}
 /* the hero card never grows taller than the window, so the whole floor is in view at once */
 .hero .slot{max-height:calc(100svh - var(--bar) - 15.4*var(--unit))}
 .card-foot{display:flex;align-items:center;justify-content:flex-end;margin-top:calc(2*var(--unit))}
@@ -93,8 +98,13 @@ h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wra
 /* ---------- the steps: one open at a time. A closed step is a row between hairlines, the way the page's other rows are.
    The open step is a frosted card in its scene's colours. --o is how far a step is open and --po how far the step above it is,
    so the glass, the inset and the rules move with the card's height. ---------- */
-.steps{margin-top:calc(5*var(--unit));display:grid}
-.step{--o:0;--po:0;position:relative;container-type:inline-size;--p:calc(2.4*var(--unit));--hd:max(64px,8.6*var(--unit))}
+.steps-track{margin-top:calc(5*var(--unit))}
+.steps{display:grid}
+/* where the steps fit on screen they hold under the bar while scrolling moves through them */
+.steps.pin{position:sticky;top:calc(var(--bar) + 1.2*var(--unit));transition:top var(--duration-flow) var(--ease-flow)}
+/* a closed row is --hd0 tall; as a step opens its title row grows until the button sits as far from the card's top as from its side */
+.step{--o:0;--po:0;position:relative;container-type:inline-size;--p:calc(2.4*var(--unit));--hd0:max(64px,7.2*var(--unit));
+  --hd:calc(var(--hd0) + var(--o)*max(0px,var(--size-button) + 2*var(--p) - var(--hd0)))}
 .step>.glass{position:absolute;inset:0;border-radius:var(--radius-card);opacity:var(--o);pointer-events:none}
 .step>:not(.glass){position:relative}
 .step>.btns,.step>.prog{position:absolute}
@@ -116,7 +126,7 @@ h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wra
 /* the text takes four of the row's ten columns, so the scene starts on the page's sixth column */
 .step-in{display:grid;grid-template-columns:calc((100cqw - 9*var(--grid-gutter))*.4 + 3*var(--grid-gutter) - var(--p)) minmax(0,1fr);column-gap:var(--grid-gutter);padding:var(--p)}
 /* a scene that stands on the page takes the card's corners */
-.step .slot{border-radius:calc(1.2*var(--unit))}
+.step .slot{--sr:calc(var(--radius-card) - var(--p))}
 .step-in p{color:var(--color-text-secondary);margin-top:calc(1.6*var(--unit));max-width:22em}
 .step-in h3>span{display:block}
 
@@ -147,7 +157,8 @@ h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wra
 /* after the results the publications row is the next row: it shares their last rule */
 .figs+.pubs{margin-top:-1px}
 .pubs a{grid-column:1/-1;position:relative;align-items:baseline;border-top:1px solid var(--color-hairline);padding-block:calc(2*var(--unit));text-decoration:none}
-.pubs a::before{content:"";position:absolute;inset:-1px calc(-1.2*var(--unit));border-radius:var(--radius-button);background:var(--color-surface);opacity:0;transition:opacity var(--duration-state) var(--ease-state)}
+/* the hover reaches past the row, but never past the page's margin */
+.pubs a::before{content:"";position:absolute;inset:-1px calc(-1*min(1.2*var(--unit),var(--grid-padding) - 2px));border-radius:var(--radius-button);background:var(--color-surface);opacity:0;transition:opacity var(--duration-state) var(--ease-state)}
 .pubs a>*{position:relative}
 .sw2{display:inline-grid;overflow:hidden;vertical-align:bottom;justify-items:end}
 .sw2>span{grid-area:1/1;transition:transform var(--duration-state) var(--ease-press)}
@@ -197,20 +208,29 @@ footer{border-top:1px solid var(--color-hairline);padding-block:calc(3*var(--uni
   .t,.t.wide,.full,.c,.spec{grid-column:1/-1}
   .sec>.t:not(.wide){position:static}
   .sec>.c,.sec>.spec{margin-top:calc(5*var(--unit))}
-  .step-in{grid-template-columns:minmax(0,1fr);row-gap:calc(3.2*var(--unit))}
-  .spec dt{grid-column:span 4}.spec dd{grid-column:span 8}
+  .step-in{grid-template-columns:minmax(0,1fr);row-gap:calc(3.2*var(--unit))}  .spec dt{grid-column:span 4}.spec dd{grid-column:span 8}
   .pubs time,.pubs .when{grid-column:span 3}.pubs a>span:not(.src,.when){grid-column:span 7}.pubs .src{grid-column:span 2}
 }
 @media (max-width:768px){
   .bar nav a:not(:last-child){display:none}
   .hero{padding-top:calc(5*var(--unit))}
   .hero>.full{margin-top:calc(5*var(--unit))}
-  .step{--p:calc(1.4*var(--unit))}
+  /* a phone: the same rows and frosted open card as on a wider screen. The button sits as far from the card's top as from
+     its side, the scene keeps its own frame, and its corners follow the card's */
+  .steps.pin{top:calc(var(--bar) + .4*var(--unit))}
+  .step{--p:calc(1.4*var(--unit));--size-button:var(--size-target);--hd0:calc(5.6*var(--unit))}
+  .step .slot{aspect-ratio:5/4}
+  .step-in{row-gap:calc(2*var(--unit))}
+  /* the subtitle is 22px here, under the 24px the lighter grey needs, so its second line takes the darker grey */
+  .step-in h3 .g{color:var(--color-text-secondary)}
+  /* the paragraph takes the caption size, a clear step below the step's title */
+  .step-in p{margin-top:calc(1*var(--unit));font:var(--text-caption)}
   .card-foot{margin-top:calc(1.4*var(--unit))}
   .sec{margin-top:calc(12*var(--unit))}
-  .card{padding:calc(1.4*var(--unit))}
+  .card{--cp:calc(1.4*var(--unit))}
   .slot{aspect-ratio:4/5}
-  .hero .slot{aspect-ratio:3/5;max-height:none}
+  /* the floor and its reading fit one screen under the bar */
+  .hero .slot{aspect-ratio:3/5;max-height:calc(100svh - var(--bar) - 1rem)}
   .spec dt,.spec dd,.pubs time,.pubs .when,.pubs a>span:not(.src,.when),.pubs .src{grid-column:1/-1}
   .spec dd{margin-top:.2em}
   .pubs a{row-gap:.3em}.pubs .src{text-align:left}
@@ -224,6 +244,7 @@ footer{border-top:1px solid var(--color-hairline);padding-block:calc(3*var(--uni
 @media (prefers-reduced-motion:reduce){
   .fan path,.fan .end{animation:none!important}
   .step>.btns .ib{transform:none;filter:none}
+  .steps.pin{transition:none}
   .field i,.track i{transition-duration:.3s;transition-delay:0s}
   .ib,.ib .icn{rotate:none!important}
 }
@@ -240,7 +261,7 @@ af-scene{position:absolute;inset:0;display:block;container-type:size;overflow:hi
 [data-scene=approve],af-scene[name=approve]{--field:radial-gradient(80% 70% at 82% 100%,#F7EFC8 0,transparent 60%),linear-gradient(180deg,#D2E9D4,#E2F0D9 50%,#CCE3EE)}
 af-scene[name]{background:var(--field)}
 .sc{position:absolute;inset:0;font-size:1cqw;line-height:1.16;color:var(--ink);font-family:var(--font-sans);--in:3.2em;--pad:3.2em;--top:2.8em;--r0:12em;--rh:13.2em;--d0:13.4em;--dh:6.4em}
-.panel{position:absolute;inset:var(--in);border-radius:2.4em;background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 1.2em 3.6em rgb(30 60 80 / .14);-webkit-backdrop-filter:blur(1.6em) saturate(1.15);backdrop-filter:blur(1.6em) saturate(1.15)}
+.panel{--pr:max(4px,calc(var(--sr,2.4em) - var(--in)));position:absolute;inset:var(--in);border-radius:var(--pr);background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 1.2em 3.6em rgb(30 60 80 / .14);-webkit-backdrop-filter:blur(1.6em) saturate(1.15);backdrop-filter:blur(1.6em) saturate(1.15)}
 .panel .in{position:absolute;inset:0}
 .sc .abs{position:absolute}
 .sc .m{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
@@ -307,7 +328,7 @@ af-scene[name]{background:var(--field)}
 
 /* find */
 .sc .frow{left:0;right:0;top:0;height:var(--rh);--pos:0;--dy:0;--name:calc(var(--pad) + 6em);transform:translateY(calc(var(--r0) + var(--pos)*var(--rh) + var(--dy)*1em))}
-.sc .frow .hl{position:absolute;left:calc(var(--pad) - 1.5em);right:calc(var(--pad) - 1.5em);top:.7em;bottom:.7em;border-radius:1.6em;background:var(--blue-l);opacity:0}
+.sc .frow .hl{position:absolute;left:calc(var(--pad) - 1.5em);right:calc(var(--pad) - 1.5em);top:.7em;bottom:.7em;border-radius:max(3px,calc(var(--pr) - 1.5em));background:var(--blue-l);opacity:0}
 .sc .frow .rk{position:absolute;left:calc(var(--pad)/2.2);top:1.25em;font-size:2.2em;color:var(--sub)}
 .sc .frow .nm{position:absolute;left:calc(var(--name)/3.4);top:.7em;font-size:3.4em;font-weight:500;white-space:nowrap}
 .sc .frow .fa{position:absolute;left:calc(var(--name)/2.1);top:3.45em;font-size:2.1em;color:var(--sub);white-space:nowrap}
@@ -348,12 +369,20 @@ af-scene[name]{background:var(--field)}
 .sc .tg{--on:0;display:grid;place-items:center;width:3em;height:3em;border-radius:calc(.8em + var(--on)*.7em);background:color-mix(in srgb,var(--ink) calc(var(--on)*100%),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) calc(var(--on)*100%),var(--idle))}
 .sc .tg svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:var(--on)}
 
+/* a slow device: the scene drops its two blurs */
+af-scene.lite .floor .shade{display:none}
+af-scene.lite .panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(255 255 255 / .94)}
+
 /* a tall scene (a phone): the canvas is 50em wide, so text holds 14px or more at a 322px card */
 @container (max-aspect-ratio: 1/1){
   .sc{font-size:2cqw;--in:1.8em;--pad:2.4em;--top:2.2em;--r0:10.4em;--rh:15.2em;--d0:19.8em;--dh:6.1em}
   .floor{--rw:34px}.floor .dash{stroke-dasharray:.1 40}
   .floor .route{--rw:42px}
-  .co.panel{inset:auto var(--in) var(--in) var(--in);width:auto;height:42.4em}
+  /* the reading is shorter on a tall scene, so the floor above it has room: the second and third places keep their names only */
+  .co.panel{inset:auto var(--in) var(--in) var(--in);width:auto;height:35.5em}
+  .co .cr:not(:first-of-type) .rb{display:none}
+  /* on the floor, only the team the ticket is with is named */
+  .floor .names .off{display:none}
   .co .in{padding:2.4em}
   .co .ct{font-size:2.3em}.co .cn{font-size:4.4em;margin-top:.35em}.co .cs{font-size:2.2em}.co .cq{display:none}
   .co .cr{padding:.9em 2em .9em 0}.co .ra{font-size:2.3em}.co .rb{font-size:2.2em}
@@ -381,3 +410,37 @@ af-scene[name]{background:var(--field)}
   .sc .doc{left:var(--pad)}
   .sc .doc .n{font-size:2.5em}
 }
+/* a small scene (a step on a phone, 5:4): 50em wide and 40em tall, in its own frame. Type runs 12px to 18px and stays below
+   the step's title, and each scene keeps its main line: Find drops the line under each name */
+@container (min-aspect-ratio: 11/10) and (max-aspect-ratio: 13/10){
+  .sc{font-size:2cqw;--in:1.4em;--pad:2.8em;--top:2.2em;--r0:6.4em;--rh:10.2em;--d0:13.8em;--dh:5.6em}
+  .sc .ttl{font-size:2.4em}
+  .sc .ttl.abs{left:calc(var(--pad)/2.4);top:calc(var(--top)/2.4)}
+  .sc .frow{--name:calc(var(--pad) + 3.2em)}
+  .sc .frow .hl{left:calc(var(--pad) - 1.4em);right:calc(var(--pad) - 1.4em);top:.6em;bottom:.6em;border-radius:max(3px,calc(var(--pr) - 1.4em))}
+  .sc .frow .rk{font-size:1.9em;left:calc(var(--pad)/1.9);top:1.05em}
+  .sc .frow .nm{font-size:2.1em;left:calc(var(--name)/2.1);top:.85em}
+  .sc .frow .vl{font-size:2.1em;right:calc(var(--pad)/2.1);top:.85em}
+  .sc .frow .fa,.sc .frow .yr{display:none}
+  .sc .frow .tr{bottom:2.6em;height:.5em}
+  .sc .lane.a{top:6.4em}.sc .lane.b{top:11.4em}
+  .sc .lane .hd{font-size:1.9em}
+  .sc .lane .tr{height:1em;margin-top:.7em}
+  .sc .wk{top:19.4em;left:calc(var(--pad) + 1.4em);right:calc(var(--pad) + 1.4em)}
+  .sc .wk .nd{width:2.8em;height:2.8em}
+  .sc .wk b{font-size:1.9em;top:1.6em}
+  .sc .note{top:26em;left:var(--pad);right:var(--pad);width:auto;height:4.8em}
+  .sc .note .si{font-size:1.9em}
+  .sc .saved{top:31.8em;left:var(--pad);right:auto;text-align:left;display:flex;align-items:baseline;gap:1em}
+  .sc .saved .big{font-size:2.8em}
+  .sc .c2{font-size:1.9em;margin-top:0}
+  .sc .stage{top:5.6em;height:3.6em;width:40em}.sc .stage .si{font-size:2.9em}
+  .sc .count{top:9.6em;height:2.4em}.sc .count .si{font-size:1.9em}
+  /* one document per stage, so each has room */
+  .sc .doc{left:var(--pad);top:calc(var(--d0) + var(--k,0)*var(--dh))}
+  .sc .doc.more{display:none}
+  .sc .doc .n{font-size:1.9em}
+  .sc .tg{width:2.2em;height:2.2em}
+}
+
+

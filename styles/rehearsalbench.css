@@ -156,7 +156,7 @@
 /* Sort choice: a surface track, the chosen option on the page colour */
 .rehearsal-bench .lb-controls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: calc(2.4 * var(--unit)); padding: 3px; border-radius: var(--radius-button); background: var(--tint); font: var(--text-caption); color: var(--muted); }
 .rehearsal-bench .lb-controls span { padding: 0 10px 0 12px; }
-.rehearsal-bench .lb-controls button { border: 0; background: transparent; min-height: 38px; padding: 0 14px; border-radius: calc(var(--radius-button) - 3px); font: var(--text-caption); color: var(--muted); transition: background-color .3s var(--ease-state), color .3s var(--ease-state); }
+.rehearsal-bench .lb-controls button { border: 0; background: transparent; min-height: var(--size-target); padding: 0 14px; border-radius: calc(var(--radius-button) - 3px); font: var(--text-caption); color: var(--muted); transition: background-color .3s var(--ease-state), color .3s var(--ease-state); }
 .rehearsal-bench .lb-controls button:hover { color: var(--ink); }
 .rehearsal-bench .lb-controls button[aria-pressed=true] { background: var(--paper); color: var(--ink); }
 .rehearsal-bench .lb-wrap { overflow-x: auto; }
