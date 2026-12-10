@@ -74,7 +74,7 @@ export default function Home() {
               <li className="step" data-controls="" data-scene={s.scene} key={s.name}>
                 <span className="glass frost" aria-hidden="true" />
                 <button className="step-head" aria-expanded={i === 0} aria-controls={`s${i + 1}`}>
-                  <span className="n">{i + 1}</span><span className="nm text-subtitle">{s.name}</span>
+                  <span className="n">{i + 1}</span><span className="nm text-heading">{s.name}</span>
                 </button>
                 <span className="btns"><PauseButton /></span>
                 <span className="prog" aria-hidden="true"><i /></span>
