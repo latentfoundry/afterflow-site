@@ -14,22 +14,27 @@ const load = (src: string) =>
   });
 
 export function Enhance({ scenes = false }: { scenes?: boolean }) {
+  const sources = ["/assets/vendor/lenis.min.js", ...(scenes ? ["/assets/floor.js", "/assets/scenes.js"] : []), "/assets/site.js"];
   useEffect(() => {
     const w = window as typeof window & { __afEnhanced?: boolean };
     if (w.__afEnhanced) return;
     w.__afEnhanced = true;
     (async () => {
-      await load("/assets/vendor/lenis.min.js");
-      if (scenes) {
-        await load("/assets/floor.js");
-        await load("/assets/scenes.js");
-      }
-      await load("/assets/site.js");
+      for (const src of sources) await load(src);
     })().catch((error) => {
       // Without its motion the page stays readable: show anything that was waiting to be revealed.
       document.documentElement.classList.remove("js");
       console.error(error);
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenes]);
-  return null;
+  /* The scripts still run in order after hydration, but the browser fetches them with the page instead of one after another
+     once React has finished. The hero's title and scene wait on these scripts, so this is what a reader waits for. */
+  return (
+    <>
+      {sources.map((src) => (
+        <link key={src} rel="preload" as="script" href={src} />
+      ))}
+    </>
+  );
 }

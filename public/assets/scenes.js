@@ -18,7 +18,9 @@ const put=(m,p,q=0)=>{m.l.style.transform=`translateY(${q>0?-125*q:(1-p)*125}%)`
 const lineIn=(m,t,at)=>put(m,out(seg(t,at,.55)));
 /* a masked swap: the old text leaves upward as the new one arrives from below, each moving 160% of its height on the flow curve */
 const swapBox=(cls,texts)=>{const m=h('span','sw '+cls);m.items=texts.map(x=>{const e=h('span','si',x);m.appendChild(e);return e});return m};
-const setSwap=(m,pos)=>m.items.forEach((e,i)=>{const d=clamp(i-pos,-1,1);e.style.transform=m.full?`translateY(${d*m.offsetHeight*1.1}px)`:`translateY(${d*160}%)`;e.style.visibility=Math.abs(d)>=1?'hidden':'visible'});
+const setSwap=(m,pos)=>m.items.forEach((e,i)=>{const d=clamp(i-pos,-1,1);e.style.transform=m.full?`translateY(${d*(m._oh||(m._oh=m.offsetHeight))*1.1}px)`:`translateY(${d*160}%)`;e.style.visibility=Math.abs(d)>=1?'hidden':'visible'});
+/* a swap box that moves by its own height reads that height once, and again after the window changes size */
+addEventListener('resize',()=>document.querySelectorAll('af-scene .sw').forEach(m=>{m._oh=0}));
 const swapPos=(t,T)=>{let pos=-1;T.forEach((at,k)=>{if(t>=at)pos=k-1+flow(seg(t,at,1.2))});return pos};
 /* things fade in and rise, 0.72s on the flow curve */
 const riseIn=(e,t,at,dist=3)=>{const p=flow(seg(t,at,.72));e.style.opacity=p;e.style.translate=`0 ${(1-p)*dist}em`};
@@ -42,9 +44,8 @@ SCENES.company={dur:17.4,poster:17.6,free:true,
  WIDE:{x:290,y:560,w:2090,h:1300},NEAR:{w:900,h:600},
  build(root){const F=window.AF_FLOOR,st={F,root},me=this;
   const svg=s('svg',{viewBox:'-770 -110 2240 1400',class:'floor','aria-hidden':'true'});root.appendChild(svg);st.svg=svg;
-  svg.innerHTML='<defs><filter id="af-blur" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="34"/></filter></defs>';
   const gG=s('g');svg.appendChild(gG);st.ground=gG;st.hot={};const col=[],byRoom=[];Object.entries(F.teams).forEach(([n,t])=>{col[t.room]=t.c;byRoom[t.room]=n});
-  {const sh=s('g',{class:'shade',transform:'translate(0 64)'});F.ground.filter(g=>/slab-(left|right)/.test(g.c)).forEach(g=>sh.appendChild(s('polygon',{points:g.p.join(' ')})));gG.appendChild(sh)}
+  {const sh=s('g',{class:'shade',transform:'translate(0 64)'});for(let k=0;k<5;k++)F.ground.filter(g=>/slab-(left|right)/.test(g.c)).forEach(g=>{const p=s('polygon',{points:g.p.join(' ')});p.style.setProperty('--k',k);sh.appendChild(p)});gG.appendChild(sh)}
   F.ground.forEach(g=>gG.appendChild(s('polygon',{class:g.c,points:g.p.join(' ')})));
   F.ground.filter(g=>g.c==='room-floor').forEach((g,i)=>{const p=s('polygon',{class:'hot c-'+col[i],points:g.p.join(' ')});gG.appendChild(p);st.hot[byRoom[i]]=p});
   /* roads: a white casing, a colour for how freely work moves, and white marks that travel faster where it is free */
@@ -61,8 +62,11 @@ SCENES.company={dur:17.4,poster:17.6,free:true,
   const gB=s('g');svg.appendChild(gB);
   st.boxes=F.boxes.map(b=>{const g=s('g',{class:b.k+(b.c?' c-'+b.c:'')});['f-left','f-right','f-top'].forEach((c,i)=>g.appendChild(s('polygon',{class:c,points:b.f[i].join(' ')})));gB.appendChild(g);return g});
   /* the names of the three teams the ticket meets, written the way a map names a place: grey, and ink while the ticket is there */
-  const words=(cls,text)=>{const e=s('text',{class:cls}),two=text.length>16&&text.indexOf(' and ')>0,ls=two?[text.slice(0,text.indexOf(' and ')+4),text.slice(text.indexOf(' and ')+5)]:[text];
-   ls.forEach((l,i)=>{const sp=s('tspan',{x:0,dy:i?'1.16em':two?'-.3em':'.3em'});sp.textContent=l;e.appendChild(sp)});return e};
+  /* each line is its own text, placed from the text size on every frame the size changes. An offset written in em would do, but
+     Safari keeps the em from the size the text had when it was first drawn, and a second line then lands on the ticket's hours. */
+  st.lines=[];
+  const words=(cls,text)=>{const e=s('g',{class:cls}),two=text.length>16&&text.indexOf(' and ')>0,ls=two?[text.slice(0,text.indexOf(' and ')+4),text.slice(text.indexOf(' and ')+5)]:[text];
+   ls.forEach((l,i)=>{const t=s('text');t.textContent=l;t._off=two?(i?.86:-.3):.3;t.setAttribute('y',(t._off*40).toFixed(1));e.appendChild(t);st.lines.push(t)});return e};
   const gL=st.gL=s('g',{class:'names'});svg.appendChild(gL);
   st.names=[['Desk and support',24,600],['Incident and continuity',570,394],['Operations and monitoring',530,866]].map(([n,x,y])=>{const g=s('g',{transform:`translate(${x} ${y})`}),on=words('on',n);g.append(words('off',n),on);gL.appendChild(g);return on});
   /* the routing agent: an ink mark at the desk, with its name, and a ring as it sends the ticket on */
@@ -112,7 +116,7 @@ SCENES.company={dur:17.4,poster:17.6,free:true,
    const vb=`${(cx-(v.x+v.w/2)/k).toFixed(1)} ${(cy-(v.y+v.h/2)/k).toFixed(1)} ${(v.W/k).toFixed(1)} ${(v.H/k).toFixed(1)}`;
    if(st.vb!==vb){st.vb=vb;st.svg.setAttribute('viewBox',vb)}
    /* roads thicken on screen as the camera moves in, though less than the floor grows. Names keep one size on screen, 14px or more. */
-   st.svg.style.setProperty('--sw',Math.sqrt(k0/k).toFixed(3));st.svg.style.setProperty('--lf',(Math.max(14,.013*v.W)/k).toFixed(2)+'px')}
+   st.svg.style.setProperty('--sw',Math.sqrt(k0/k).toFixed(3));const lf=(Math.max(14,.013*v.W)/k).toFixed(2);if(st.lf!==lf){st.lf=lf;st.svg.style.setProperty('--lf',lf+'px');st.lines.forEach(e=>e.setAttribute('y',(e._off*lf).toFixed(1)))}}
   const px=k?1/k:0,near=seg(z,.55,.4);
   /* the ticket: green while it moves freely, red from the moment it waits at the wrong team */
   const m=this.place(st,tc),red=first?state(seg(tc,K.WAIT,.3)):0,shown=Math.max(0,first?spring(tc-K.IN-.5,200,17)*(1-out(seg(tc,K.BACK,.3))):spring(tc-K.R2+.5,200,17)*end);
@@ -200,10 +204,12 @@ customElements.define('af-scene',class extends HTMLElement{
   const root=h('div','sc');this.appendChild(root);this._st=d.build(root);this._draw=()=>d.render(this._st,this._t);
   (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{if(d.layout)d.layout(this._st);if(RM&&!this._ran)this._t=d.poster;this._draw()})}
  get duration(){return this._d.dur}
+ /* the moment the scene is complete, before it fades out to end */
+ get poster(){return this._d.poster}
  get currentTime(){return this._d.free?this._t%this._d.dur:this._t}
  set currentTime(v){this._t=v;this._draw()}
  play(){if(!this.paused)return Promise.resolve();this.paused=false;if(RM&&!this._ran)this._t=0;this._ran=true;let last=performance.now();const D=this._d.dur;
-  /* a device that cannot keep up for about 45 frames running gets the lighter picture: no blurred shadow, no blur behind the panel */
+  /* a device that cannot keep up for about 45 frames running gets the lighter picture: no blur behind the panel */
   const tick=now=>{if(this.paused)return;const dt=(now-last)/1000;this._t+=Math.min(.05,dt);last=now;
    this._ema=this._ema==null?dt:this._ema*.9+dt*.1;this._slow=this._ema>.024?(this._slow||0)+1:0;if(this._slow>45)this.classList.add('lite');
    if(!this._d.free&&this._t>=D){if(this.hasAttribute('loop'))this._t-=D;else{this._t=D;this._draw();this.paused=true;this.dispatchEvent(new Event('ended'));return}}

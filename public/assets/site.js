@@ -80,32 +80,45 @@ $$('.btn[data-label]').forEach(b=>{const text=b.textContent.trim();b.setAttribut
 const films=$$('[data-film]');
 const steps=$$('.step');let cur=0;
 const groupOf=v=>v.closest('[data-controls]');
-const wants=v=>{const g=groupOf(v);return v._seen&&!v._held&&!v._scrub&&!(g.classList.contains('step')&&!g.classList.contains('open'))};
+const wants=v=>{const g=groupOf(v);return v._seen&&!v._held&&!v._done&&!v._wait&&!v._scrub&&!(g.classList.contains('step')&&!g.classList.contains('open'))};
 const sync=v=>{const on=RM?v._forced&&wants(v):wants(v);if(on)v.play();else v.pause();
-  const b=$('[data-act=pause]',groupOf(v)),stopped=RM?!v._forced:!!v._held;
+  const b=$('[data-act=pause]',groupOf(v)),stopped=RM?!v._forced:!!(v._held||v._done);
   if(b._stopped!==stopped){b._stopped=stopped;b.classList.toggle('on',stopped);b.innerHTML=icon(stopped?'play':'pause');b.setAttribute('aria-label',stopped?'Play the scene':'Pause the scene');b.setAttribute('aria-pressed',stopped)}};
 const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=$('[data-film]',e.target);v._seen=e.isIntersecting;sync(v)}),{threshold:.3});
 films.forEach(v=>seen.observe(v.closest('.slot')));
 $$('[data-controls]').forEach(g=>{const v=$('[data-film]',g);
-  $('[data-act=pause]',g).addEventListener('click',()=>{if(RM)v._forced=!v._forced;else v._held=!v._held;sync(v)})});
+  $('[data-act=pause]',g).addEventListener('click',()=>{if(RM)v._forced=!v._forced;else if(v._done){v._done=false;v._held=false;v.currentTime=0}else v._held=!v._held;sync(v)})});
 
-/* ---------- the steps: one open at a time, each scene opens the next when it ends ---------- */
+/* ---------- the steps: one open at a time. A scene that finishes holds its complete picture for a moment, then the next step
+   opens: Find, Test, Approve, and there it stops. Pausing a scene stops this, and so does scrolling. ---------- */
 /* a step's glass, its inset and the rules beside it follow how far it is open */
+/* each step's open height, measured once when a step opens. Reading it on every frame of the move made the browser lay the page out
+   again each frame, and Safari on a phone dropped frames. */
+const stepH=[];
 const movers=steps.map((li,j)=>{const body=$('.step-body',li),inn=$('.step-in',li),next=steps[j+1];
-  return new Mover(p=>{body.style.height=p*inn.offsetHeight+'px';inn.style.opacity=clamp((p-.2)/.6);const o=clamp(p).toFixed(3);li.style.setProperty('--o',o);if(next)next.style.setProperty('--po',o)},to=>{body.style.height=to?'auto':'0px'})});
+  return new Mover(p=>{body.style.height=p*stepH[j]+'px';inn.style.opacity=clamp((p-.2)/.6);const o=clamp(p).toFixed(3);li.style.setProperty('--o',o);if(next)next.style.setProperty('--po',o)},to=>{body.style.height=to?'auto':'0px'})});
 /* stepGo is how a tap or a finished scene asks for a step. While the steps hold, the scroll position decides which step is open,
    so stepGo moves the scroll there; anywhere else it opens the step itself. */
 let stepPlace=null,stepGo=null;
-const openStep=(i,first,quiet)=>{cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
-    const v=$('[data-film]',li),pb=$('[data-act=pause]',li);pb.tabIndex=on?0:-1;pb.setAttribute('aria-hidden',!on);if(on){if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
-    if(first)movers[j].set(on?1:0);else movers[j].go(on?1:0);sync(v)});
-  if(!first&&!quiet)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
+/* quiet: the text does not rise line by line. swap: the steps change places at once and the open card fades in, with no height to
+   animate; the held steps on a phone change this way, because a height that moves while the page scrolls stutters there. */
+const openStep=(i,first,quiet,swap)=>{steps.forEach((li,j)=>{stepH[j]=$('.step-in',li).offsetHeight});cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
+    const v=$('[data-film]',li),pb=$('[data-act=pause]',li);pb.tabIndex=on?0:-1;pb.setAttribute('aria-hidden',!on);if(on){v._done=false;v._wait=false;if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
+    if(first||swap)movers[j].set(on?1:0);else movers[j].go(on?1:0);
+    if(swap&&on&&!RM)[$('.step-in',li),$('.glass',li)].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:260,easing:OUT}));sync(v)});
+  if(!first&&!quiet&&!swap)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
 steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)stepGo(i)});
   const v=$('[data-film]',li),bar=$('.prog i',li);
   /* a scene that ends opens the next step only inside the hold, and never wraps back to Find. Anywhere else it keeps its last frame,
      and a step opens only when someone taps it, so the steps never cycle on their own */
-  v.addEventListener('ended',()=>{if(cur===i)stepGo((i+1)%steps.length,true)});
-  const prog=()=>{if(cur===i&&v.duration)bar.style.transform=`scaleX(${v.currentTime/v.duration})`;requestAnimationFrame(prog)};requestAnimationFrame(prog)});
+  /* the bar is full when the scene's picture is complete, and the scene stops there instead of fading out. If a step follows, it
+     opens after 1.1s on the complete picture. The last scene is then done, and its button plays it again. */
+  const prog=()=>{if(cur===i&&v.duration){bar.style.transform=`scaleX(${clamp(v.currentTime/v.poster)})`;
+      if(!v.paused&&v.currentTime>=v.poster){v.currentTime=v.poster;
+        if(i<steps.length-1){v._wait=true;sync(v);
+          setTimeout(()=>{if(!v._wait||cur!==i)return;v._wait=false;if(v._held){v._done=true;sync(v)}else stepGo(i+1)},1100)}
+        else{v._done=true;sync(v)}}}
+    requestAnimationFrame(prog)};requestAnimationFrame(prog)});
 $$('[data-step-lines]').forEach(el=>el.classList.add('on'));
 stepGo=openStep;
 if(steps.length)openStep(0,true);
@@ -113,45 +126,61 @@ if(steps.length)openStep(0,true);
 /* ---------- fast scrollers: the steps hold under the bar while scrolling moves through Find, Test and Approve, half a screen each.
    Scrolling also plays the open scene: how far through a step's stretch the scroll is sets how far through its film the scene is,
    so the bar fills as fast as the reader scrolls, and runs back when they scroll back. When the scroll rests, the scene plays on
-   from there, and at its end the scroll moves on to the next step's stretch. Nothing on screen moves when it does, because the
-   list is held.
+   from there to its complete picture and stops.
    Where the whole list fits on screen it holds as it is. Where only the open card fits (a phone), the list holds with the open card
    at the top: the rows above it slide under the bar and the rows below it show as far as the screen allows.
    The track is as tall as the list at its tallest plus the stretch it holds for, so the list can stay put inside it. ---------- */
 {const list=steps.length?steps[0].parentElement:null,track=list&&list.parentElement;
- if(track&&track.classList.contains('steps-track')){let run=0,zone=null,pinTop=0,rowH=0,byCard=false,width=0,t0=0,f0=0,rest=0,moving=false,lastY=0,lastT=0,speed=0,raf=0,tick=0;
+ if(track&&track.classList.contains('steps-track')){let run=0,zone=null,pinTop=0,rowH=0,byCard=false,width=0,t0=0,f0=0,rest=0,moving=false,lastY=0,lastT=0,speed=0,raf=0,tick=0,trackY=0,fPrev=0,first=0,prevD=null;
   /* the small viewport: what is left when a phone browser shows all its bars */
   const sv=document.createElement('i');sv.style.cssText='position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(sv);
-  const film=i=>$('[data-film]',steps[i]),depth=()=>pinTop-track.getBoundingClientRect().top,held=d=>run&&d>=0&&d<=run;
+  /* on a touch screen the held steps swap at once and fade; with a mouse or trackpad they keep the animated open and close */
+  const swap=!FINE;
+  const filmEl=steps.map(li=>$('[data-film]',li)),film=i=>filmEl[i],depth=()=>pinTop-(trackY-scrollY),held=d=>run&&d>=0&&d<=run;
   stepPlace=()=>{list.style.top=run&&byCard?pinTop-cur*rowH+'px':''};
-  /* a tap or a finished scene: inside the hold, go to the start of that step's stretch */
-  /* where the steps hold, the scroll decides the open step everywhere around them, so nothing opens on its own: a finished scene
-     opens the next only inside the hold and never wraps to Find, and a tap moves the scroll to that step's stretch */
-  stepGo=(i,ended)=>{if(!run){if(!ended)openStep(i);return}const d=depth();
-    if(ended&&(!held(d)||i<cur))return;
-    const y=scrollY+(i*run/steps.length+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
+  /* where the steps hold, the scroll decides the open step everywhere around them. A tap or a finished scene moves the scroll to
+     the next step's stretch, which shows nothing moving because the list is held; outside the hold a finished scene stays put. */
+  /* A tap or a finished scene opens a step. Inside the hold it does so by moving the scroll to that step's stretch, which shows
+     nothing moving because the list is held; outside the hold it opens the step itself. */
+  const segOf=()=>run/(steps.length-first);
+  stepGo=i=>{const d=depth();if(!held(d)){openStep(i);return}
+    if(i<first)first=i;
+    const y=scrollY+((i-first)*segOf()+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
   /* the scene's time glides toward where the scroll puts it, so a fast flick reads as a quick fast-forward or rewind, never a jump.
-     It closes about nine tenths of the gap every quarter second. */
+     It closes about nine tenths of the gap in a sixth of a second, so the scene stays under the finger. */
   const follow=now=>{raf=0;const v=film(cur),dt=Math.min(.05,(now-tick)/1000)||1/60;tick=now;if(v._goal==null)return;
-    const gap=v._goal-v.currentTime;if(Math.abs(gap)<.01){v.currentTime=v._goal;return}
-    v.currentTime=v.currentTime+gap*(1-Math.exp(-dt*9));raf=requestAnimationFrame(follow)};
-  const glide=(v,t)=>{v._goal=t;if(!raf){tick=performance.now();raf=requestAnimationFrame(follow)}};
-  const settle=()=>{moving=false;const v=film(cur);v._goal=null;cancelAnimationFrame(raf);raf=0;if(v._scrub){v._scrub=false;sync(v)}};
-  const onScroll=()=>{if(!run)return;const d=depth();
-    /* above the hold Find is open, past it Approve stays open on its last frame, so scrolling back runs Approve, Test, Find */
+    const gap=v._goal-v.currentTime;if(Math.abs(gap)<.01){v.currentTime=v._goal;if(v._after)finish(v);return}
+    v.currentTime=v.currentTime+gap*(1-Math.exp(-dt*14));raf=requestAnimationFrame(follow)};
+  /* when the scroll rests the scene first finishes its glide to where the scroll left it, then plays on */
+  const finish=v=>{v._goal=null;v._after=false;if(v._scrub){v._scrub=false;sync(v)}};
+  const glide=(v,t)=>{v._goal=t;v._after=false;if(!raf){tick=performance.now();raf=requestAnimationFrame(follow)}};
+  const settle=()=>{place();moving=false;const v=film(cur);if(raf&&v._goal!=null)v._after=true;else finish(v)};
+  /* Outside the hold nothing is decided by the scroll: the steps play on by themselves and open on a tap. Inside it, the hold's
+     stretch is shared between the steps still to come. Coming in from above, that starts at whichever step is open, so a reader
+     who watched Find finish and Test open is not sent back to Find. Coming in from below, it ends at Approve. */
+  const onScroll=()=>{if(!run)return;const d=depth(),was=prevD;prevD=d;
     /* how fast the reader is scrolling, in screens a second: past one and a half, steps change without the text's line rise */
     const now=performance.now(),y=scrollY;if(now-lastT<200)speed=Math.abs(y-lastY)/Math.max(1,now-lastT)*1000/innerHeight;else speed=0;lastY=y;lastT=now;
     const quiet=speed>1.5;
-    if(!held(d)){zone=null;if(moving)settle();const want=d<0?0:steps.length-1;if(cur!==want)openStep(want,false,quiet);return}
-    const seg=run/steps.length,i=Math.min(steps.length-1,Math.floor(d/seg)),f=clamp(d/seg-i),v=film(i);
-    if(i!==zone||i!==cur){if(zone!==null&&zone!==i){const o=film(zone);o._scrub=false}
-      zone=i;if(i!==cur){const from=cur;openStep(i,false,quiet);v.currentTime=i>from?0:v.duration}t0=f*v.duration;f0=f;moving=true}
-    else if(!moving){moving=true;t0=v.currentTime;f0=f}
-    /* from where the scene was when the scroll began, on to its end at the end of the stretch, or back to its start at the start */
-    if(!RM&&!v._held){v._scrub=true;sync(v);
-      glide(v,f>=f0?t0+(f0<1?(f-f0)/(1-f0):0)*(v.duration-t0):f0>0?t0*f/f0:0)}
+    if(!held(d)){if(zone!==null){zone=null;if(moving)settle()}return}
+    const above=zone===null&&was!==null&&was<0;if(above)first=cur;
+    const seg=segOf(),i=Math.min(steps.length-1,first+Math.floor(d/seg)),f=clamp(d/seg-(i-first)),v=film(i);
+    /* The scroll always carries the scene on from where it is, never from where the scroll alone would put it, so a scene that has
+       been playing by itself is not pulled back. It reaches its complete picture at the end of its stretch and its start at the
+       start. Coming into a stretch from above counts from the stretch's start, from below from its end; after a rest, from where
+       the scroll rested. A scene the scroll has just opened starts empty going down and complete going up. */
+    if(i!==zone||i!==cur){if(zone!==null&&zone!==i){const o=film(zone);o._scrub=false;o._goal=null;o._after=false}
+      const up=zone===null?!above:i<zone;zone=i;if(i!==cur){openStep(i,false,quiet,swap);v.currentTime=up?v.poster:0}
+      t0=Math.min(v.currentTime,v.poster);f0=up?1:0;moving=true}
+    else if(!moving){moving=true;t0=Math.min(v.currentTime,v.poster);f0=fPrev}
+    fPrev=f;
+    if(!RM&&!v._held){v._done=false;v._wait=false;if(!v._scrub){v._scrub=true;sync(v)}
+      glide(v,f>=f0?t0+(f0<1?(f-f0)/(1-f0):1)*(v.poster-t0):f0>0?t0*f/f0:0)}
     clearTimeout(rest);rest=setTimeout(settle,140)};
-  const fit=()=>{track.style.minHeight='';list.style.top='';run=0;list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
+  /* where the track starts on the page, measured when the layout is set and again whenever the scroll rests. Measuring it inside the
+     scroll handler made the browser lay the page out twice a frame. */
+  const place=()=>{trackY=track.getBoundingClientRect().top+scrollY};
+  const fit=()=>{track.style.minHeight='';list.style.top='';run=0;first=0;place();list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
     const room=(sv.offsetHeight||innerHeight)-pinTop,closed=steps.find((li,j)=>j!==cur);rowH=closed?closed.offsetHeight:0;
     const tallest=Math.max(...steps.map(li=>$('.step-in',li).offsetHeight)),body=$('.step-body',steps[cur]).offsetHeight;
     const h=list.offsetHeight-body+tallest,card=steps[cur].offsetHeight-body+tallest;

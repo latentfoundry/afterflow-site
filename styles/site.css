@@ -101,7 +101,7 @@ h1[data-lines]>span,h2[data-lines]>span,.manifesto p>span{display:block;text-wra
 .steps-track{margin-top:calc(5*var(--unit))}
 .steps{display:grid}
 /* where the steps fit on screen they hold under the bar while scrolling moves through them */
-.steps.pin{position:sticky;top:calc(var(--bar) + 1.2*var(--unit));transition:top var(--duration-flow) var(--ease-flow)}
+.steps.pin{position:sticky;top:calc(var(--bar) + 1.2*var(--unit))}
 /* a closed row is --hd0 tall; as a step opens its title row grows until the button sits as far from the card's top as from its side */
 .step{--o:0;--po:0;position:relative;container-type:inline-size;--p:calc(2.4*var(--unit));--hd0:max(64px,7.2*var(--unit));
   --hd:calc(var(--hd0) + var(--o)*max(0px,var(--size-button) + 2*var(--p) - var(--hd0)))}
@@ -244,7 +244,6 @@ footer{border-top:1px solid var(--color-hairline);padding-block:calc(3*var(--uni
 @media (prefers-reduced-motion:reduce){
   .fan path,.fan .end{animation:none!important}
   .step>.btns .ib{transform:none;filter:none}
-  .steps.pin{transition:none}
   .field i,.track i{transition-duration:.3s;transition-delay:0s}
   .ib,.ib .icn{rotate:none!important}
 }
@@ -263,6 +262,9 @@ af-scene[name]{background:var(--field)}
 .sc{position:absolute;inset:0;font-size:1cqw;line-height:1.16;color:var(--ink);font-family:var(--font-sans);--in:3.2em;--pad:3.2em;--top:2.8em;--r0:12em;--rh:13.2em;--d0:13.4em;--dh:6.4em}
 .panel{--pr:max(4px,calc(var(--sr,2.4em) - var(--in)));position:absolute;inset:var(--in);border-radius:var(--pr);background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 1.2em 3.6em rgb(30 60 80 / .14);-webkit-backdrop-filter:blur(1.6em) saturate(1.15);backdrop-filter:blur(1.6em) saturate(1.15)}
 .panel .in{position:absolute;inset:0}
+/* only the floor moves behind its panel. The step scenes' panels sit on a still field, where a blur changes nothing on screen and
+   costs a phone a pass on every frame. */
+af-scene:not([name=company]) .panel{-webkit-backdrop-filter:none;backdrop-filter:none}
 .sc .abs{position:absolute}
 .sc .m{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
 .sc .l{display:block;will-change:transform}
@@ -276,7 +278,9 @@ af-scene[name]{background:var(--field)}
 /* the company floor: calm by default, with colour only on the team in focus. It fills the scene, and the camera frames it in the part the reading leaves free. */
 .floor{position:absolute;left:0;top:0;width:100%;height:100%;--sw:1}
 .floor polygon{stroke:rgb(90 70 40 / .16);stroke-width:1.5;stroke-linejoin:round}
-.floor .shade polygon{fill:#2B5A4A;stroke:none}.floor .shade{opacity:.24;filter:url(#af-blur)}
+/* the floor's shadow is five copies of its edge, each wider and fainter, in place of a blur filter: Safari on a phone redrew the
+   filter on every frame the camera moved and fell to half its frame rate */
+.floor .shade polygon{fill:#2B5A4A;stroke:#2B5A4A;stroke-linejoin:round;stroke-width:calc(var(--k)*34px);opacity:.055}
 .floor .slab-left{fill:#D8CBB3;stroke:none}.floor .slab-right{fill:#E7DCC7;stroke:none}
 .floor .slab,.floor .lobby{fill:#FBF7EE;stroke:none}.floor .corridor{fill:#F2ECDD}
 .floor .room-floor{fill:#FFFDF8}
@@ -369,8 +373,7 @@ af-scene[name]{background:var(--field)}
 .sc .tg{--on:0;display:grid;place-items:center;width:3em;height:3em;border-radius:calc(.8em + var(--on)*.7em);background:color-mix(in srgb,var(--ink) calc(var(--on)*100%),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) calc(var(--on)*100%),var(--idle))}
 .sc .tg svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:var(--on)}
 
-/* a slow device: the scene drops its two blurs */
-af-scene.lite .floor .shade{display:none}
+/* a slow device: the scene drops the blur behind its panel */
 af-scene.lite .panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(255 255 255 / .94)}
 
 /* a tall scene (a phone): the canvas is 50em wide, so text holds 14px or more at a 322px card */
