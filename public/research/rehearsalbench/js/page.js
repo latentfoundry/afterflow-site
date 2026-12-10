@@ -38,6 +38,24 @@ export function mount(root) {
     cleanups.push(() => io.disconnect());
   }
 
+  // The four headline numbers count up from zero on the flow curve when they arrive, 0.08s apart, as the home page's results do.
+  const counts = root.querySelector('[data-count-up]');
+  if (counts && !reduced.matches && 'IntersectionObserver' in window) {
+    const flow = x => { const X = t => 3 * .32 * t * (1 - t) * (1 - t) + t * t * t, Y = t => 3 * t * t * (1 - t) + t * t * t; let lo = 0, hi = 1, t = .5; for (let i = 0; i < 26; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; } return Y(t); };
+    const nums = [...counts.querySelectorAll('strong')].map(el => { const node = el.firstChild, to = parseFloat(node.textContent), dp = (node.textContent.split('.')[1] || '').length; return {node, to, dp, text: node.textContent}; });
+    let raf = 0;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return; io.disconnect();
+      const t0 = performance.now();
+      const tick = now => { let live = false;
+        nums.forEach((n, i) => { const x = Math.min(1, Math.max(0, (now - t0 - i * 80) / 1200)); n.node.textContent = x >= 1 ? n.text : (n.to * flow(x)).toFixed(n.dp); if (x < 1) live = true; });
+        raf = live ? requestAnimationFrame(tick) : 0; };
+      raf = requestAnimationFrame(tick);
+    }, {threshold: .4});
+    io.observe(counts);
+    cleanups.push(() => { io.disconnect(); cancelAnimationFrame(raf); nums.forEach(n => { n.node.textContent = n.text; }); });
+  }
+
   // Rank chart: hovering a model highlights its line on both sides.
   const ranks = root.querySelector('.rk-plot');
   if (ranks) {

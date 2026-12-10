@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Research",
   description,
   alternates: { canonical: "/research/" },
-  openGraph: { title: "Research · Afterflow", description, url: "/research/", images: ["/opengraph-image.png?v=2"] },
+  openGraph: { title: "Research · Afterflow", description, url: "/research/", images: ["/opengraph-image.png?v=3"] },
 };
 
 /* One present, many futures: the lines fan out from one point. */

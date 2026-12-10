@@ -316,12 +316,13 @@
 @media (max-width: 1159px) { .rehearsal-bench .verdict { grid-template-columns: 1fr; } .rehearsal-bench .verdict-notes { border-radius: 0 0 var(--radius-card) var(--radius-card); } }
 @media (max-width: 520px) { .rehearsal-bench .verdict th:first-child, .rehearsal-bench .verdict caption, .rehearsal-bench .verdict-notes { padding-left: 20px; } .rehearsal-bench .verdict td:last-child, .rehearsal-bench .verdict thead th:last-child { padding-right: 20px; } .rehearsal-bench .verdict td:nth-child(2), .rehearsal-bench .verdict thead th:nth-child(2) { display: none; } }
 
-/* ---------- Worked example and cards: surface cards, no shadows ---------- */
-.rehearsal-bench .card { display: block; border-radius: var(--radius-card); padding: calc(3.2 * var(--unit)); background: var(--tint); color: var(--ink); }
+/* ---------- Worked example and findings: rows between hairlines, as on the home page. A text block has no fill. ---------- */
+.rehearsal-bench .card { display: block; background: none; border-radius: 0; border-top: 1px solid var(--line); padding: calc(2.4 * var(--unit)) 0 calc(3.2 * var(--unit)); color: var(--ink); }
 .rehearsal-bench .card h3 { font: var(--text-subtitle); letter-spacing: var(--tracking-subtitle); margin-bottom: calc(1.2 * var(--unit)); }
-.rehearsal-bench .card p { font: var(--text-body); color: var(--muted); }
-.rehearsal-bench .card-dark, .rehearsal-bench .card-light { background: var(--tint); color: var(--ink); }
-.rehearsal-bench .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gutter); }
+.rehearsal-bench .card p { font: var(--text-body); color: var(--muted); max-width: var(--measure-body); }
+/* the model's own words: the serif's italic between two hairlines */
+.rehearsal-bench .quote { margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: calc(2.4 * var(--unit)) 0; }
+.rehearsal-bench .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--grid-gutter); }
 @media (max-width: 1159px) { .rehearsal-bench .cards { grid-template-columns: 1fr; } }
 .rehearsal-bench .example { display: flex; flex-direction: column; gap: calc(2 * var(--unit)); }
 /* a quotation is set in the serif's italic */

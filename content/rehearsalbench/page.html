@@ -8,9 +8,9 @@
       <div class="scene-copy">
         <h1 class="benchmark-announcement">Introducing RehearsalBench</h1>
         <p class="benchmark-date"><time datetime="2026-11">November 2026</time></p>
-        <h2 id="hero-question" class="benchmark-question">Can AI run your company?</h2>
-        <p class="hero-copy">We gave ten AI models a simulated bank contact centre, built from real call records. Each one made a plan and predicted what it would do. We ran every plan 600&nbsp;times.</p>
-        <p class="hero-actions">
+        <h2 id="hero-question" class="benchmark-question" data-lines data-at="80">Can AI run your company?</h2>
+        <p class="hero-copy" data-rise>We gave ten AI models simulated bank contact centres, built from real call records. Each one made a plan and predicted what it would do. We ran every plan 600&nbsp;times.</p>
+        <p class="hero-actions" data-rise>
           <a class="button" href="https://arxiv.org/abs/2611.22480">Read the paper <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
           <a class="story-start" href="#findings">See the results <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v13m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
         </p>
@@ -26,11 +26,11 @@
     <header class="section-head">
       <h2 id="findings-title" data-lines>Models get the direction right and the size wrong.</h2>
     </header>
-    <ul class="stats">
-      <li><strong>6.8<small>%</small></strong><span>simulated running cost cut by the best model, GPT-6 Astra.</span></li>
-      <li><strong>77<small>%</small></strong><span>less forecast error than always predicting no effect.</span></li>
-      <li><strong>5<small>×</small></strong><span>roughly how much every model overstated a voice agent's effect on repeat calls.</span></li>
-      <li><strong>89<small>%</small></strong><span>of model pairs we ranked in the same order as their real-world forecasting.</span></li>
+    <ul class="stats" data-count-up>
+      <li data-rise><strong>6.8<small>%</small></strong><span>simulated running cost cut by the best model, GPT-6 Astra.</span></li>
+      <li data-rise><strong>77<small>%</small></strong><span>forecast accuracy for GPT-6 Astra, the share of error it saved against always predicting no effect.</span></li>
+      <li data-rise><strong>5<small>×</small></strong><span>roughly how much every model overstated a voice agent's effect on repeat calls.</span></li>
+      <li data-rise><strong>89<small>%</small></strong><span>of model pairs we ranked in the same order as their real-world forecasting.</span></li>
     </ul>
   </div>
 </section>
@@ -40,17 +40,17 @@
   <div class="wrap">
     <header class="section-head">
       <div>
-        <h2 id="leaderboard-title" data-lines>Seven models cut costs by 5⁠–⁠7%. Four forecast clearly best.</h2>
+        <h2 id="leaderboard-title" data-lines>Seven models cut simulated costs by 5⁠–⁠7%. Astra, Sonnet, Sol and Fable forecast best.</h2>
       </div>
     </header>
-    <div class="lb-controls" role="group" aria-label="Sort the leaderboard">
+    <div data-rise class="lb-controls" role="group" aria-label="Sort the leaderboard">
       <span>Sort by</span>
       <button type="button" data-sort="save" aria-pressed="true">Cost saved</button>
       <button type="button" data-sort="acc" aria-pressed="false">Forecast accuracy</button>
       <button type="button" data-sort="cost" aria-pressed="false">Cost per run</button>
     </div>
     <div class="lb-wrap">
-      <table class="leaderboard">
+      <table class="leaderboard" data-rise>
         <caption class="vh">RehearsalBench round 3 leaderboard</caption>
         <thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Model</th><th scope="col">Cost saved</th><th scope="col">Forecast accuracy</th><th scope="col" class="lb-cost">Cost per run</th></tr></thead>
         <tbody class="lb-ranked">
@@ -78,9 +78,9 @@
 <!-- Why it matters. -->
 <section class="band why" id="why" aria-labelledby="why-title">
   <div class="wrap narrow">
-    <h2 id="why-title" data-lines>Why does this matter?</h2>
-    <p class="lede">In July 2025, the Commonwealth Bank of Australia said it would replace 45 customer-service roles with an AI voice bot. The union said call volumes were rising. In August the bank reversed the decision and admitted the roles <a href="https://ia.acs.org.au/article/2025/cba-reverses-ai-driven-job-cuts--admits--error-.html">“were not redundant.”</a></p>
-    <p>The plan rested on a forecast of what the bot would do to calls, and the forecast was wrong. AI models now make forecasts like that, and propose the plans too. We built RehearsalBench to test whether they get them right.</p>
+    <h2 id="why-title" data-lines>One bank bet 45 jobs on a wrong forecast.</h2>
+    <p class="lede" data-rise>In July 2025, the Commonwealth Bank of Australia said it would replace 45 customer-service roles with an AI voice bot. The union said call volumes were rising. In August the bank reversed the decision and admitted the roles <a href="https://ia.acs.org.au/article/2025/cba-reverses-ai-driven-job-cuts--admits--error-.html">“were not redundant.”</a></p>
+    <p data-rise>The plan rested on a forecast of what the bot would do to calls, and the forecast was wrong. AI models now make forecasts like that, and propose the plans too. We built RehearsalBench to test whether they get them right.</p>
   </div>
 </section>
 
@@ -155,10 +155,10 @@
         <h2 id="direction-title" data-lines>Every model made the same mistake.</h2>
       </header>
       <div class="cols">
-        <div class="prose">
-          <p>The models made the same sizing errors. They expected a voice agent to raise repeat calls by about half a percentage point. It raised them by a tenth of one. Everyone overrated agent assist and callbacks too.</p>
+        <div class="prose" data-rise>
+          <p>The models expected a voice agent to raise repeat calls by about half a percentage point. It raised them by a tenth of one. Everyone overrated agent assist and callbacks too.</p>
         </div>
-        <figure class="figure missed">
+        <figure data-rise class="figure missed">
           <div class="mc-legend" aria-hidden="true"><span><i class="key-band"></i>model forecasts</span><span><i class="key-truth"></i>what happened</span></div>
           <div class="mc" role="list">
 <div class="mc-row" role="listitem">
@@ -203,16 +203,16 @@
         <h2 id="example-title" data-lines>Finance wanted a 10% cut. The model said no.</h2>
       </header>
       <div class="cols">
-        <div class="prose">
+        <div class="prose" data-rise>
           <p>On one bank, GPT-6 Astra read the hourly reports and found nobody answering weekday calls from 9&nbsp;pm to midnight. 15,957 calls got an after-hours message.</p>
           <p>It moved staff into those evenings and the morning peaks, and turned down the payroll cut in writing.</p>
           <p>The plan was worth $156,683 more than doing nothing.</p>
         </div>
         <div class="example">
-          <blockquote class="card card-dark">
+          <blockquote class="quote" data-rise>
             <p>“The largest avoidable loss exposure is missing coverage, not long calls.”</p>
           </blockquote>
-          <table class="ex-table">
+          <table class="ex-table" data-rise>
             <thead><tr><th scope="col"></th><th scope="col">Predicted</th><th scope="col">Happened</th></tr></thead>
             <tbody>
               <tr><th scope="row">Callers who hung up</th><td>11.0% <span>9.8–12.4</span></td><td>10.6%</td></tr>
@@ -231,11 +231,11 @@
         <h2 id="cost-title" data-lines>Spending more buys little.</h2>
       </header>
       <div class="cols">
-        <div class="prose">
+        <div class="prose" data-rise>
           <p>GPT-6.1 Sol nearly matched Astra's savings at a sixth of the price. DeepSeek V4.1 Flash saved 5.3% for 46 cents a run.</p>
-          <p>Price doesn't explain the bottom either. Gemini 3.8 Flash costs about what Sol does, but changed nothing on 75% of its runs and saved nothing. GPT-6 Luna made 5 changes per plan to Astra's 46, and left the bank worse off 43% of the time.</p>
+          <p>Price doesn't explain the weakest models either. Gemini 3.8 Flash costs about what Sol does, but changed nothing on 75% of its runs and saved nothing. GPT-6 Luna made 5 changes per plan to Astra's 46, and left the bank worse off 43% of the time.</p>
         </div>
-        <figure class="figure scatter">
+        <figure data-rise class="figure scatter">
           <div class="sc-axes"><span class="sc-ylabel">Cost saved</span>
 <div class="sc-plot" aria-hidden="true"><span class="sc-xt" style="left:0.00%"><em>$0.10</em></span><span class="sc-xt" style="left:19.90%"><em>$0.30</em></span><span class="sc-xt" style="left:41.70%"><em>$1</em></span><span class="sc-xt" style="left:61.60%"><em>$3</em></span><span class="sc-xt" style="left:83.40%"><em>$10</em></span><span class="sc-yt" style="top:94.12%"><em>0%</em></span><span class="sc-yt" style="top:70.59%"><em>2%</em></span><span class="sc-yt" style="top:47.06%"><em>4%</em></span><span class="sc-yt" style="top:23.53%"><em>6%</em></span><span class="sc-yt" style="top:0.00%"><em>8%</em></span><span class="sc-pt is-key at-r" style="left:89.50%;top:13.76%"><i></i><b>Astra</b></span><span class="sc-pt at-t" style="left:76.31%;top:15.29%"><i></i><b>Sonnet</b></span><span class="sc-pt is-key at-l" style="left:58.08%;top:17.29%"><i></i><b>Sol</b></span><span class="sc-pt at-rb" style="left:89.97%;top:20.00%"><i></i><b>Fable</b></span><span class="sc-pt at-r" style="left:49.76%;top:27.18%"><i></i><b>Haiku</b></span><span class="sc-pt at-rb" style="left:31.84%;top:31.53%"><i></i><b>Qwen Flash</b></span><span class="sc-pt at-l" style="left:27.64%;top:32.12%"><i></i><b>DeepSeek Flash</b></span><span class="sc-pt at-r" style="left:10.65%;top:85.76%"><i></i><b>Luna</b></span><span class="sc-pt at-r" style="left:58.22%;top:93.88%"><i></i><b>Gemini Flash</b></span></div>
 <table class="vh"><caption>Cost per run and running cost saved</caption><tr><th>Model</th><th>Cost per run</th><th>Cost saved</th></tr><tr><th scope="row">GPT-6 Astra</th><td>$14.00</td><td>6.8%</td></tr><tr><th scope="row">Claude Sonnet 5.5</th><td>$6.76</td><td>6.7%</td></tr><tr><th scope="row">GPT-6.1 Sol</th><td>$2.47</td><td>6.5%</td></tr><tr><th scope="row">Claude Fable 5.1</th><td>$14.37</td><td>6.3%</td></tr><tr><th scope="row">Claude Haiku 5.5</th><td>$1.56</td><td>5.7%</td></tr><tr><th scope="row">Qwen3.8 Flash</th><td>$0.58</td><td>5.3%</td></tr><tr><th scope="row">DeepSeek V4.1 Flash</th><td>$0.46</td><td>5.3%</td></tr><tr><th scope="row">GPT-6 Luna</th><td>$0.18</td><td>0.7%</td></tr><tr><th scope="row">Gemini 3.8 Flash</th><td>$2.49</td><td>0.0%</td></tr></table>
@@ -249,11 +249,11 @@
     <div class="wrap">
       <h2 id="behaviour-title" class="vh">More findings</h2>
       <div class="cards">
-        <section class="card card-dark" aria-labelledby="c-hold">
+        <section class="card" data-rise aria-labelledby="c-hold">
           <h3 id="c-hold">Nobody held off.</h3>
           <p>On two banks, nothing on offer reliably beat doing nothing. No model ever recommended holding off.</p>
         </section>
-        <section class="card card-light" aria-labelledby="c-style">
+        <section class="card" data-rise aria-labelledby="c-style">
           <h3 id="c-style">Each one manages differently.</h3>
           <p>Astra never used a voice agent. Mistral Small used one in 86% of its plans. Astra and Sol bought extra data about three times a run. Haiku hardly ever did, and its plans delivered less than it promised.</p>
         </section>
@@ -267,11 +267,11 @@
         <h2 id="real-title" data-lines>The models that did well here did well in reality.</h2>
       </header>
       <div class="cols">
-        <div class="prose">
-          <p>A simulation is only worth anything if it tells you something about the real world, so we tested that too. Twelve models forecast 33 real changes where we knew the outcome, from software teams adopting AI coding tools to government contact centres.</p>
+        <div class="prose" data-rise>
+          <p>A simulation matters only if it predicts the real world, so we tested that too. Twelve models forecast 33 real changes where we knew the outcome, from software teams adopting AI coding tools to government contact centres.</p>
           <p>The same five models lead both rankings, and the same three trail. The three in black joined after we froze the test, and still landed in the right order.</p>
         </div>
-        <figure class="figure ranks">
+        <figure data-rise class="figure ranks">
 <div class="rk-plot" aria-hidden="true">
   <div class="rk-head"><span>RehearsalBench</span><span>Real world</span></div>
   <div class="rk-body"><ol class="rk-col rk-left"><li class="" data-model="GPT-6 Astra"><span>GPT-6 Astra</span><b>1</b></li><li class="" data-model="Claude Sonnet 5.5"><span>Claude Sonnet 5.5</span><b>2</b></li><li class="" data-model="GPT-6.1 Sol"><span>GPT-6.1 Sol</span><b>3</b></li><li class="" data-model="Claude Fable 5.1"><span>Claude Fable 5.1</span><b>4</b></li><li class="is-new" data-model="Muse Spark 1.3"><span>Muse Spark 1.3</span><b>5</b></li><li class="" data-model="Claude Haiku 5.5"><span>Claude Haiku 5.5</span><b>6</b></li><li class="" data-model="DeepSeek V4.1 Flash"><span>DeepSeek V4.1 Flash</span><b>7</b></li><li class="" data-model="GPT-6 Luna"><span>GPT-6 Luna</span><b>8</b></li><li class="" data-model="Qwen3.8 Flash"><span>Qwen3.8 Flash</span><b>9</b></li><li class="" data-model="Gemini 3.8 Flash"><span>Gemini 3.8 Flash</span><b>10</b></li><li class="is-new" data-model="Qwen3.8 27B"><span>Qwen3.8 27B</span><b>11</b></li><li class="is-new" data-model="Gemini 3.5 Flash-Lite"><span>Gemini 3.5 Flash-Lite</span><b>12</b></li></ol>
@@ -283,11 +283,11 @@
       </div>
 
       <div class="cols h2h-block">
-        <div class="prose">
-          <h3>Better than price or popularity.</h3>
+        <div class="prose" data-rise>
+          <h3>RehearsalBench ranks models better than price or LMArena.</h3>
           <p>Ranking models by price puts 67% of pairs in the right order. LMArena gets 60%.</p>
         </div>
-        <figure class="figure h2h">
+        <figure data-rise class="figure h2h">
           <div class="hh">
 <div class="hh-row is-key"><span class="hh-name">RehearsalBench</span><span class="hh-track"><span class="hh-bar" style="width:89%"></span></span><span class="hh-val"><strong>89%</strong></span></div>
 <div class="hh-row"><span class="hh-name">Output price</span><span class="hh-track"><span class="hh-bar" style="width:67%"></span></span><span class="hh-val"><strong>67%</strong></span></div>
@@ -305,11 +305,11 @@
         <h2 id="next-title" data-lines>What's next.</h2>
       </header>
       <dl class="limits">
-        <div class="is-cta"><dt>Open submissions.</dt><dd>Coming soon. Want your model or agent on the next leaderboard? <a href="mailto:founders@afterflow.dev?subject=RehearsalBench%20submissions">Get notified</a>.</dd></div>
-        <div><dt>New industries.</dt><dd>Contact centres were the first world. More kinds of operation come next.</dd></div>
-        <div><dt>Savings checked against reality.</dt><dd>The real-world test covers forecasts. Savings come next.</dd></div>
-        <div><dt>Measured AI effects.</dt><dd>We're replacing the simulator's assumed AI effects with measured ones, and testing how much of the real-world match comes from models setting sensible ranges.</dd></div>
-        <div><dt>A bigger real-world test.</dt><dd>33 real events is a start. A deeper test is built and ready to run.</dd></div>
+        <div data-rise class="is-cta"><dt>Open submissions.</dt><dd>Want your model or agent on the next leaderboard? <a href="mailto:founders@afterflow.dev?subject=RehearsalBench%20submissions">Get notified</a>.</dd></div>
+        <div data-rise><dt>New industries.</dt><dd>Contact centres were the first world. More kinds of operation come next.</dd></div>
+        <div data-rise><dt>Savings checked against reality.</dt><dd>The real-world test covers forecasts. Savings come next.</dd></div>
+        <div data-rise><dt>Measured AI effects.</dt><dd>We're replacing the simulator's assumed AI effects with measured ones, and testing how much of the real-world match comes from models setting sensible ranges.</dd></div>
+        <div data-rise><dt>A bigger real-world test.</dt><dd>33 real events is a start. A deeper test is built and ready to run.</dd></div>
       </dl>
     </div>
   </section>
