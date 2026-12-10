@@ -80,7 +80,7 @@ $$('.btn[data-label]').forEach(b=>{const text=b.textContent.trim();b.setAttribut
 const films=$$('[data-film]');
 const steps=$$('.step');let cur=0;
 const groupOf=v=>v.closest('[data-controls]');
-const wants=v=>{const g=groupOf(v);return v._seen&&!v._held&&!(g.classList.contains('step')&&!g.classList.contains('open'))};
+const wants=v=>{const g=groupOf(v);return v._seen&&!v._held&&!v._scrub&&!(g.classList.contains('step')&&!g.classList.contains('open'))};
 const sync=v=>{const on=RM?v._forced&&wants(v):wants(v);if(on)v.play();else v.pause();
   const b=$('[data-act=pause]',groupOf(v)),stopped=RM?!v._forced:!!v._held;
   if(b._stopped!==stopped){b._stopped=stopped;b.classList.toggle('on',stopped);b.innerHTML=icon(stopped?'play':'pause');b.setAttribute('aria-label',stopped?'Play the scene':'Pause the scene');b.setAttribute('aria-pressed',stopped)}};
@@ -93,38 +93,56 @@ $$('[data-controls]').forEach(g=>{const v=$('[data-film]',g);
 /* a step's glass, its inset and the rules beside it follow how far it is open */
 const movers=steps.map((li,j)=>{const body=$('.step-body',li),inn=$('.step-in',li),next=steps[j+1];
   return new Mover(p=>{body.style.height=p*inn.offsetHeight+'px';inn.style.opacity=clamp((p-.2)/.6);const o=clamp(p).toFixed(3);li.style.setProperty('--o',o);if(next)next.style.setProperty('--po',o)},to=>{body.style.height=to?'auto':'0px'})});
-let stepPlace=null;
+/* stepGo is how a tap or a finished scene asks for a step. While the steps hold, the scroll position decides which step is open,
+   so stepGo moves the scroll there; anywhere else it opens the step itself. */
+let stepPlace=null,stepGo=null;
 const openStep=(i,first)=>{cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
     const v=$('[data-film]',li),pb=$('[data-act=pause]',li);pb.tabIndex=on?0:-1;pb.setAttribute('aria-hidden',!on);if(on){if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
     if(first)movers[j].set(on?1:0);else movers[j].go(on?1:0);sync(v)});
   if(!first)$$('[data-step-lines]',steps[i]).forEach((el,k)=>riseLines(el,280+k*120))};
-steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)openStep(i)});
+steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==cur)stepGo(i)});
   const v=$('[data-film]',li),bar=$('.prog i',li);
-  v.addEventListener('ended',()=>{if(cur===i)openStep((i+1)%steps.length)});
+  v.addEventListener('ended',()=>{if(cur===i)stepGo((i+1)%steps.length)});
   const prog=()=>{if(cur===i&&v.duration)bar.style.transform=`scaleX(${v.currentTime/v.duration})`;requestAnimationFrame(prog)};requestAnimationFrame(prog)});
 $$('[data-step-lines]').forEach(el=>el.classList.add('on'));
+stepGo=openStep;
 if(steps.length)openStep(0,true);
 
-/* ---------- fast scrollers: the steps hold under the bar while scrolling moves through Find, Test and Approve.
-   Left alone, each scene still opens the next when it ends.
+/* ---------- fast scrollers: the steps hold under the bar while scrolling moves through Find, Test and Approve, half a screen each.
+   Scrolling also plays the open scene: how far through a step's stretch the scroll is sets how far through its film the scene is,
+   so the bar fills as fast as the reader scrolls, and runs back when they scroll back. When the scroll rests, the scene plays on
+   from there, and at its end the scroll moves on to the next step's stretch. Nothing on screen moves when it does, because the
+   list is held.
    Where the whole list fits on screen it holds as it is. Where only the open card fits (a phone), the list holds with the open card
    at the top: the rows above it slide under the bar and the rows below it show as far as the screen allows.
    The track is as tall as the list at its tallest plus the stretch it holds for, so the list can stay put inside it. ---------- */
 {const list=steps.length?steps[0].parentElement:null,track=list&&list.parentElement;
- if(track&&track.classList.contains('steps-track')){let run=0,last=null,pinTop=0,rowH=0,byCard=false,width=0;
+ if(track&&track.classList.contains('steps-track')){let run=0,zone=null,pinTop=0,rowH=0,byCard=false,width=0,t0=0,f0=0,rest=0,moving=false;
   /* the small viewport: what is left when a phone browser shows all its bars */
   const sv=document.createElement('i');sv.style.cssText='position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(sv);
+  const film=i=>$('[data-film]',steps[i]),depth=()=>pinTop-track.getBoundingClientRect().top,held=d=>run&&d>=0&&d<=run;
   stepPlace=()=>{list.style.top=run&&byCard?pinTop-cur*rowH+'px':''};
-  const onScroll=()=>{if(!run)return;const d=pinTop-track.getBoundingClientRect().top;
-    if(d<0||d>run){last=null;return}
-    const i=Math.min(steps.length-1,Math.floor(d/(run/steps.length)));if(i!==last){last=i;if(i!==cur)openStep(i)}};
+  /* a tap or a finished scene: inside the hold, go to the start of that step's stretch */
+  stepGo=i=>{const d=depth();if(!held(d)){openStep(i);return}
+    const y=scrollY+(i*run/steps.length+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
+  const settle=()=>{moving=false;const v=film(cur);if(v._scrub){v._scrub=false;sync(v)}};
+  const onScroll=()=>{if(!run)return;const d=depth();
+    if(!held(d)){zone=null;if(moving)settle();return}
+    const seg=run/steps.length,i=Math.min(steps.length-1,Math.floor(d/seg)),f=clamp(d/seg-i),v=film(i);
+    if(i!==zone||i!==cur){if(zone!==null&&zone!==i){const o=film(zone);o._scrub=false}
+      zone=i;if(i!==cur)openStep(i);t0=f*v.duration;f0=f;moving=true}
+    else if(!moving){moving=true;t0=v.currentTime;f0=f}
+    /* from where the scene was when the scroll began, on to its end at the end of the stretch, or back to its start at the start */
+    if(!RM&&!v._held){v._scrub=true;sync(v);
+      v.currentTime=f>=f0?t0+(f0<1?(f-f0)/(1-f0):0)*(v.duration-t0):f0>0?t0*f/f0:0}
+    clearTimeout(rest);rest=setTimeout(settle,140)};
   const fit=()=>{track.style.minHeight='';list.style.top='';run=0;list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
     const room=(sv.offsetHeight||innerHeight)-pinTop-4,closed=steps.find((li,j)=>j!==cur);rowH=closed?closed.offsetHeight:0;
     const tallest=Math.max(...steps.map(li=>$('.step-in',li).offsetHeight)),body=$('.step-body',steps[cur]).offsetHeight;
     const h=list.offsetHeight-body+tallest,card=steps[cur].offsetHeight-body+tallest;
     byCard=h>room;
     if(card>room){list.classList.remove('pin');return}
-    run=(sv.offsetHeight||innerHeight)*1.2;track.style.minHeight=h+run+'px';stepPlace();onScroll()};
+    run=(sv.offsetHeight||innerHeight)*1.5;track.style.minHeight=h+run+'px';stepPlace();onScroll()};
   /* a phone's bars come and go as it scrolls, which changes the window's height but not its width: only a new width is a new layout */
   const refit=()=>{if(innerWidth!==width){width=innerWidth;fit()}};
   addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',refit);(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{width=innerWidth;fit()})}}
