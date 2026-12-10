@@ -7,7 +7,7 @@ import { Enhance } from "@/components/enhance";
 import "../../../styles/rehearsalbench.css";
 
 const title = "Introducing RehearsalBench";
-const description = "Can AI run your company? Ten AI models ran simulated bank contact centres built from real call records. They got the direction of each change right and the size wrong.";
+const description = "Can AI run your company? Ten models ran simulated contact centres built from real call records. They got the direction of each change right and the size wrong.";
 const url = "/research/rehearsalbench/";
 const image = { url: "/research/rehearsalbench/opengraph-image.png?v=2", width: 1200, height: 630, alt: "RehearsalBench. Can AI run your company?" };
 
