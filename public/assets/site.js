@@ -90,8 +90,9 @@ $$('[data-controls]').forEach(g=>{const v=$('[data-film]',g);
   $('[data-act=pause]',g).addEventListener('click',()=>{if(RM)v._forced=!v._forced;else v._held=!v._held;sync(v)})});
 
 /* ---------- the steps: one open at a time, each scene opens the next when it ends ---------- */
-const movers=steps.map(li=>{const body=$('.step-body',li),inn=$('.step-in',li);
-  return new Mover(p=>{body.style.height=p*inn.offsetHeight+'px';inn.style.opacity=clamp((p-.2)/.6)},to=>{body.style.height=to?'auto':'0px'})});
+/* a step's glass, its inset and the rules beside it follow how far it is open */
+const movers=steps.map((li,j)=>{const body=$('.step-body',li),inn=$('.step-in',li),next=steps[j+1];
+  return new Mover(p=>{body.style.height=p*inn.offsetHeight+'px';inn.style.opacity=clamp((p-.2)/.6);const o=clamp(p).toFixed(3);li.style.setProperty('--o',o);if(next)next.style.setProperty('--po',o)},to=>{body.style.height=to?'auto':'0px'})});
 const openStep=(i,first)=>{cur=i;steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
     const v=$('[data-film]',li);if(on){if(!first){v._held=false;v.currentTime=0}$('.prog i',li).style.transform='scaleX(0)'}
     if(first)movers[j].set(on?1:0);else movers[j].go(on?1:0);sync(v)});
@@ -103,8 +104,8 @@ steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==c
 $$('[data-step-lines]').forEach(el=>el.classList.add('on'));
 if(steps.length)openStep(0,true);
 
-/* ---------- the field of 432 entries ---------- */
-{const f=$('#field');if(f){let h='';for(let i=0;i<432;i++)h+=`<i style="--i:${i}"${i===43?' class="us"':i<50?' class="top"':''}></i>`;f.innerHTML=h}}
+/* ---------- the field of 432 entries: the first tenth is shaded, and ours is the 44th ---------- */
+{const f=$('#field');if(f){let h='';for(let i=0;i<432;i++)h+=`<i style="--i:${i}"${i===43?' class="us"':i<43?' class="top"':''}></i>`;f.innerHTML=h}}
 
 /* ---------- the opening: the title rises line by line, the controls fade and rise, then the card ---------- */
 const intro=()=>{const ctl=$$('[data-intro=ctl]'),cd=$('[data-intro=card]');
@@ -119,6 +120,11 @@ const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecti
   if(el.hasAttribute('data-in')){el.classList.add('in');$$('[data-count]',el).forEach(count)}
   if(el._open)later(300,el._open)})},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{intro();$$('[data-lines],[data-rise],[data-in],.btn[data-label]:not([data-intro])').forEach(el=>io.observe(el))});
+
+/* ---------- a title beside its content holds in view only where the content is long enough to scroll past it.
+   Beside short content the hold lasts a few lines of scrolling and reads as a stutter, so that title scrolls with its rows. ---------- */
+{const titles=$$('.sec>.t:not(.wide)'),hold=()=>titles.forEach(t=>t.classList.toggle('still',t.parentElement.offsetHeight-t.offsetHeight<200));
+  hold();addEventListener('resize',hold);(document.fonts&&document.fonts.ready||Promise.resolve()).then(hold)}
 
 /* ---------- the cursor pulls a button 15% of the way toward it from 40px away, on a spring (150 / 12, mass 0.1) ---------- */
 if(FINE&&!RM){const mags=$$('.btn,.ib').map(el=>({el,x:0,y:0,vx:0,vy:0,tx:0,ty:0}));let raf=0,last=0;

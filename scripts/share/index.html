@@ -16,7 +16,8 @@
   .share h1 .g { color: var(--color-text-tertiary); }
   .share .kicker { margin: 0 0 14px; font: 400 24px/1.17 var(--font-serif); letter-spacing: -.01em; }
   .share .when { margin: 18px 0 0; font: 400 17px/1.4 var(--font-sans); color: var(--color-text-secondary); }
-  .share .pic { align-self: end; background: var(--color-surface); border-radius: 28px; padding: 14px; }
+  /* the picture sits on frosted glass made from the home page's floor scene, as the site's cards do */
+  .share .pic { align-self: end; border-radius: 28px; padding: 14px; font-size: 10px; }
   .share .slot { position: relative; width: 576px; height: 360px; border-radius: 16px; overflow: hidden; background: var(--color-page); }
   /* the scene is laid out at 960 x 600, the size it has on the page, then scaled down as one picture */
   .share .stage { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform: scale(.6); transform-origin: 0 0; }
@@ -31,11 +32,11 @@ const root = document.getElementById('share');
 if (card === 'home') {
   root.innerHTML = `<img class="lockup" src="/design/afterflow/logo/lockup.svg" alt="">
     <div class="words"><h1><span>Afterflow simulates your company.</span><span class="g">Find where AI belongs and prove it before you build.</span></h1></div>
-    <div class="pic"><div class="slot"><div class="stage"><af-scene name="company"></af-scene></div></div></div>`;
+    <div class="pic frost" data-scene="company"><div class="slot"><div class="stage"><af-scene name="company"></af-scene></div></div></div>`;
 } else {
   root.innerHTML = `<img class="lockup" src="/design/afterflow/logo/lockup.svg" alt="">
     <div class="words"><p class="kicker">Introducing RehearsalBench</p><h1><span>Can AI run your company?</span></h1><p class="when">Ten AI models ran simulated bank contact centres built from real call records.</p></div>
-    <div class="pic"><div class="slot"><img class="fan" src="/research/rehearsalbench/scenes/futures.svg" alt=""></div></div>`;
+    <div class="pic frost" data-scene="company"><div class="slot"><img class="fan" src="/research/rehearsalbench/scenes/futures.svg" alt=""></div></div>`;
 }
 </script>
 <script src="/assets/floor.js"></script>

@@ -54,7 +54,7 @@ export default function Research() {
           <div className="t"><Title ink="Publications" /></div>
           <div className="c sub">
             <a className="paper" href="/research/rehearsalbench/" data-rise="">
-              <figure className="card"><div className="slot ill"><Fan /></div></figure>
+              <figure className="card frost" data-scene="company"><div className="slot ill"><Fan /></div></figure>
               <h3 className="text-subtitle">RehearsalBench: Can AI Predict What Happens When You Change a Company?</h3>
               <p>Ten AI models ran simulated bank contact centres built from real call records. They got the direction of each change right and the size wrong.</p>
               <p className="text-caption meta"><span>November 2026</span><Source>Read</Source></p>

@@ -7,7 +7,7 @@ import { extname, join } from "node:path";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
 const css = readFileSync("styles/tokens.css", "utf8") + "\n" + readFileSync("styles/site.css", "utf8");
 const cards = [
-  { name: "home", out: "public/opengraph-image.png", scene: 4.6 },
+  { name: "home", out: "public/opengraph-image.png", scene: 2.9 },
   { name: "rehearsalbench", out: "public/research/rehearsalbench/opengraph-image.png" },
 ];
 

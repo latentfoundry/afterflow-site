@@ -43,7 +43,7 @@ export default function Home() {
             <div className="acts"><BookButton intro /></div>
           </div>
           <div className="full" data-intro="card" data-controls="">
-            <figure className="card">
+            <figure className="card frost" data-scene="company">
               <div className="slot">
                 <af-scene data-film="" name="company" loop="" role="img" aria-label="A simulated service-delivery floor. Work moves between teams, and one team at a time shows where its work waits." />
               </div>
@@ -70,7 +70,8 @@ export default function Home() {
           <div className="t wide"><Title ink="Afterflow takes an AI change" grey="from first finding to sign-off." /></div>
           <ol className="steps full" data-rise="">
             {STEPS.map((s, i) => (
-              <li className="step" data-controls="" key={s.name}>
+              <li className="step" data-controls="" data-scene={s.scene} key={s.name}>
+                <span className="glass frost" aria-hidden="true" />
                 <button className="step-head" aria-expanded={i === 0} aria-controls={`s${i + 1}`}>
                   <span className="n">{i + 1}</span><span className="nm text-subtitle">{s.name}</span>
                 </button>
