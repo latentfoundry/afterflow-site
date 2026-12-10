@@ -99,7 +99,7 @@ const movers=steps.map((li,j)=>{const body=$('.step-body',li),inn=$('.step-in',l
   return new Mover(p=>{body.style.height=p*stepH[j]+'px';inn.style.opacity=clamp((p-.2)/.6);const o=clamp(p).toFixed(3);li.style.setProperty('--o',o);if(next)next.style.setProperty('--po',o)},to=>{body.style.height=to?'auto':'0px'})});
 /* stepGo is how a tap or a finished scene asks for a step. While the steps hold, the scroll position decides which step is open,
    so stepGo moves the scroll there; anywhere else it opens the step itself. */
-let stepPlace=null,stepGo=null;
+let stepPlace=null,stepGo=null,spend=null;
 /* quiet: the text does not rise line by line. swap: the steps change places at once and the open card fades in, with no height to
    animate; the held steps on a phone change this way, because a height that moves while the page scrolls stutters there. */
 const openStep=(i,first,quiet,swap)=>{steps.forEach((li,j)=>{stepH[j]=$('.step-in',li).offsetHeight});cur=i;if(stepPlace)stepPlace();steps.forEach((li,j)=>{const on=j===i;li.classList.toggle('open',on);$('.step-head',li).setAttribute('aria-expanded',on);
@@ -112,12 +112,12 @@ steps.forEach((li,i)=>{$('.step-head',li).addEventListener('click',()=>{if(i!==c
   /* a scene that ends opens the next step only inside the hold, and never wraps back to Find. Anywhere else it keeps its last frame,
      and a step opens only when someone taps it, so the steps never cycle on their own */
   /* the bar is full when the scene's picture is complete, and the scene stops there instead of fading out. If a step follows, it
-     opens after 1.1s on the complete picture. The last scene is then done, and its button plays it again. */
+     opens 0.35s after the complete picture. The last scene is then done, its button plays it again, and the hold is spent. */
   const prog=()=>{if(cur===i&&v.duration){bar.style.transform=`scaleX(${clamp(v.currentTime/v.poster)})`;
       if(!v.paused&&v.currentTime>=v.poster){v.currentTime=v.poster;
         if(i<steps.length-1){v._wait=true;sync(v);
-          setTimeout(()=>{if(!v._wait||cur!==i)return;v._wait=false;if(v._held){v._done=true;sync(v)}else stepGo(i+1)},1100)}
-        else{v._done=true;sync(v)}}}
+          setTimeout(()=>{if(!v._wait||cur!==i)return;v._wait=false;if(v._held){v._done=true;sync(v)}else{stepGo(i+1);if(spend)spend(i+1)}},350)}
+        else{v._done=true;sync(v);if(spend)spend(steps.length)}}}
     requestAnimationFrame(prog)};requestAnimationFrame(prog)});
 $$('[data-step-lines]').forEach(el=>el.classList.add('on'));
 stepGo=openStep;
@@ -143,6 +143,14 @@ if(steps.length)openStep(0,true);
   /* A tap or a finished scene opens a step. Inside the hold it does so by moving the scroll to that step's stretch, which shows
      nothing moving because the list is held; outside the hold it opens the step itself. */
   const segOf=()=>run/(steps.length-first);
+  /* The hold keeps a stretch only for the steps still to watch. A step that played through by itself above the hold gives its stretch
+     back, and once Approve has played the hold is gone, so the next scroll moves the page at once instead of scrolling through a
+     held list that has nothing left to show. The scroll moves by whatever was taken away above the reader, so nothing on screen moves. */
+  let tall=0;const share=()=>(sv.offsetHeight||innerHeight)*1.5/steps.length;
+  spend=k=>{if(!run||k<=first)return;const d=depth();if(k<steps.length&&d>=0)return;
+    const y0=list.getBoundingClientRect().top;first=k;run=(steps.length-k)*share();track.style.minHeight=tall+run+'px';stepPlace();
+    for(let n=0;n<2;n++){const dy=list.getBoundingClientRect().top-y0;if(Math.abs(dy)<.5)break;const y=scrollY+dy;if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)}
+    zone=null;moving=false;prevD=depth();place()};
   stepGo=i=>{const d=depth();if(!held(d)){openStep(i);return}
     if(i<first)first=i;
     const y=scrollY+((i-first)*segOf()+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
@@ -180,13 +188,13 @@ if(steps.length)openStep(0,true);
   /* where the track starts on the page, measured when the layout is set and again whenever the scroll rests. Measuring it inside the
      scroll handler made the browser lay the page out twice a frame. */
   const place=()=>{trackY=track.getBoundingClientRect().top+scrollY};
-  const fit=()=>{track.style.minHeight='';list.style.top='';run=0;first=0;place();list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
+  const fit=()=>{track.style.minHeight='';list.style.top='';run=0;place();list.classList.add('pin');pinTop=parseFloat(getComputedStyle(list).top)||0;
     const room=(sv.offsetHeight||innerHeight)-pinTop,closed=steps.find((li,j)=>j!==cur);rowH=closed?closed.offsetHeight:0;
     const tallest=Math.max(...steps.map(li=>$('.step-in',li).offsetHeight)),body=$('.step-body',steps[cur]).offsetHeight;
     const h=list.offsetHeight-body+tallest,card=steps[cur].offsetHeight-body+tallest;
     byCard=h>room;
     if(card>room){list.classList.remove('pin');return}
-    run=(sv.offsetHeight||innerHeight)*1.5;track.style.minHeight=h+run+'px';stepPlace();onScroll()};
+    tall=h;run=(steps.length-first)*share();track.style.minHeight=h+run+'px';stepPlace();onScroll()};
   /* a phone's bars come and go as it scrolls, which changes the window's height but not its width: only a new width is a new layout */
   const refit=()=>{if(innerWidth!==width){width=innerWidth;fit()}};
   addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',refit);(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{width=innerWidth;fit()})}}

@@ -143,7 +143,7 @@ SCENES.company={dur:17.4,poster:17.6,free:true,
    if(t<A+1){r.style.opacity=p;r.style.translate=`0 ${(1-p)*2.4}em`}else{r.style.translate='';r.style.opacity=i===0?1:1-.6*foc}})}};
 
 /* ---------- find: what was found, then ranked by what it returns ---------- */
-SCENES.find={dur:7.6,poster:6,
+SCENES.find={dur:7.6,poster:5.2,
  build(root){root=wrap(root);const st={rows:[]};root.appendChild(st.title=line('ttl abs','Where to use agents'));
   const R=[{n:'Change approval',f:'4.8 days waiting for approval',v:96,pre:'up to ',to:1,c:'lilac'},{n:'Incident routing',f:'15% reach the wrong person first',v:59,pre:'',to:2,c:'pink'},{n:'Ticket routing',f:'12% go to the wrong team first',v:205,pre:'',to:0,c:'blue',best:'25 h to 9 h with a routing agent'}];
   for(let i=0;i<3;i++){const r=h('i','rule abs');r.style.setProperty('--i',i);root.appendChild(r)}
@@ -160,7 +160,7 @@ SCENES.find={dur:7.6,poster:6,
 
 /* ---------- test: one typical week, today against the agent, reviewed the way a chess app reviews a game.
    Each day is one move: its moment is marked on the week, the sentence swaps, and both bars travel together. ---------- */
-SCENES.test={dur:11,poster:10,
+SCENES.test={dur:11,poster:9.5,
  build(root){root=wrap(root);const st={root};
   const SIGN={won:'M6.5 12.5l3.7 3.5 7.3-7.5',slow:'M12 7.5V12l3 2M12 5a7 7 0 1 0 .01 0',even:'M7 10h10M7 14h10',caught:'M12 6a3 3 0 1 0 .01 0M6.5 18.5c.9-3.5 2.9-4.7 5.5-4.7s4.6 1.2 5.5 4.7'};
   const D=st.D=[['Mon','won','Wrong team avoided, 19 h 36 min sooner.',26,6.4],['Tue','slow','Queue avoided, 3 h 20 min sooner.',30.67,7.73],['Wed','even','No difference.',36.67,13.73],['Thu','caught','The agent was wrong, and a person caught it.',36.77,13.83],['Fri','won','Wrong team avoided, 14 h sooner.',59.77,22.83]];
@@ -184,7 +184,7 @@ SCENES.test={dur:11,poster:10,
   fade(st.root,t,this.dur)}};
 
 /* ---------- approve: each stage swaps in, its documents rise line by line, and each mark turns on the way a toggle does ---------- */
-SCENES.approve={dur:9.4,poster:8.6,
+SCENES.approve={dur:9.4,poster:8.1,
  build(root){root=wrap(root);const st={root};
   const S=[['Found',['Problem statement']],['Simulated',['Business case','AI impact assessment']],['Build',['Solution design','Change request for CAB']],['Live',['Runbook and handover']]];
   st.T=S.map((_,k)=>1.1+k*1.7);
