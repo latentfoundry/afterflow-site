@@ -125,12 +125,15 @@ if(steps.length)openStep(0,true);
   const film=i=>$('[data-film]',steps[i]),depth=()=>pinTop-track.getBoundingClientRect().top,held=d=>run&&d>=0&&d<=run;
   stepPlace=()=>{list.style.top=run&&byCard?pinTop-cur*rowH+'px':''};
   /* a tap or a finished scene: inside the hold, go to the start of that step's stretch */
-  stepGo=(i,ended)=>{const d=depth();if(!held(d)){openStep(i);return}
-    if(ended&&i<cur)return;
+  /* where the steps hold, the scroll decides the open step everywhere around them, so nothing opens on its own: a finished scene
+     opens the next only inside the hold and never wraps to Find, and a tap moves the scroll to that step's stretch */
+  stepGo=(i,ended)=>{if(!run){openStep(i);return}const d=depth();
+    if(ended&&(!held(d)||i<cur))return;
     const y=scrollY+(i*run/steps.length+2-d);if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)};
   const settle=()=>{moving=false;const v=film(cur);if(v._scrub){v._scrub=false;sync(v)}};
   const onScroll=()=>{if(!run)return;const d=depth();
-    if(!held(d)){zone=null;if(moving)settle();return}
+    /* above the hold Find is open, past it Approve stays open on its last frame, so scrolling back runs Approve, Test, Find */
+    if(!held(d)){zone=null;if(moving)settle();const want=d<0?0:steps.length-1;if(cur!==want)openStep(want);return}
     const seg=run/steps.length,i=Math.min(steps.length-1,Math.floor(d/seg)),f=clamp(d/seg-i),v=film(i);
     if(i!==zone||i!==cur){if(zone!==null&&zone!==i){const o=film(zone);o._scrub=false}
       zone=i;if(i!==cur)openStep(i);t0=f*v.duration;f0=f;moving=true}
