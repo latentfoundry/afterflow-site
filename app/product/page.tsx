@@ -315,7 +315,7 @@ export default function Product() {
         <Closing ink="See the fix working" grey="before you roll it out." />
       </main>
       <Footer />
-      <Enhance scenes pre={["/assets/product-scenes.js"]} extra={["/assets/product.js"]} />
+      <Enhance scenes smooth={false} pre={["/assets/product-scenes.js"]} extra={["/assets/product.js"]} />
     </>
   );
 }

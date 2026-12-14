@@ -19,9 +19,20 @@ const load = (src: string) =>
     document.body.appendChild(s);
   });
 
-/* pre: a page's own scenes, loaded before the scenes. extra: a page's own motion, loaded last. */
-export function Enhance({ scenes = false, pre = [], extra = [] }: { scenes?: boolean; pre?: string[]; extra?: string[] }) {
-  const sources = ["/assets/vendor/lenis.min.js", ...(scenes ? ["/assets/floor.js", ...pre, "/assets/scenes.js"] : []), "/assets/site.js", ...extra];
+/* pre: a page's own scenes, loaded before the scenes. extra: a page's own motion, loaded last. smooth: false leaves the
+   page on the browser's native scrolling. */
+export function Enhance({
+  scenes = false,
+  pre = [],
+  extra = [],
+  smooth = true,
+}: {
+  scenes?: boolean;
+  pre?: string[];
+  extra?: string[];
+  smooth?: boolean;
+}) {
+  const sources = [...(smooth ? ["/assets/vendor/lenis.min.js"] : []), ...(scenes ? ["/assets/floor.js", ...pre, "/assets/scenes.js"] : []), "/assets/site.js", ...extra];
   useEffect(() => {
     const w = window as typeof window & { __afEnhanced?: boolean };
     if (w.__afEnhanced) return;
