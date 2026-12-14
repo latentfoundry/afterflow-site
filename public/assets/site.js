@@ -216,6 +216,10 @@ const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecti
   if(el._open)later(300,el._open)})},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{intro();$$('[data-lines],[data-rise],[data-in],.btn[data-label]:not([data-intro])').forEach(el=>io.observe(el))});
 
+/* a page with motion of its own uses the same moves: the line reveal, the fade and rise, the buttons' icons, and the mover
+   that plays the flow curve from rest and hands over to a spring when it is caught */
+window.afSite={riseLines,rise,icon,lenis,Mover,unit};
+
 /* ---------- a title beside its content holds in view only where the content is long enough to scroll past it.
    Beside short content the hold lasts a few lines of scrolling and reads as a stutter, so that title scrolls with its rows. ---------- */
 {const titles=$$('.sec>.t:not(.wide)'),hold=()=>titles.forEach(t=>t.classList.toggle('still',t.parentElement.offsetHeight-t.offsetHeight<200));

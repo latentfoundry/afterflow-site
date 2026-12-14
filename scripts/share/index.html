@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Share images</title>
 <!-- Renders the 1200 x 630 share images. scripts/render-share.mjs opens this page against the built site and
-     screenshots it at 2x. ?card=home or ?card=rehearsalbench picks the card. -->
+     screenshots it at 2x. ?card=home, ?card=product or ?card=rehearsalbench picks the card. -->
 <link rel="stylesheet" href="/_next/static/css/share.css">
 <style>
   html, body { margin: 0; background: var(--color-page); }
@@ -21,6 +21,8 @@
   .share .slot { position: relative; width: 576px; height: 360px; border-radius: 16px; overflow: hidden; background: var(--color-page); }
   /* the scene is laid out at 960 x 600, the size it has on the page, then scaled down as one picture */
   .share .stage { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform: scale(.6); transform-origin: 0 0; }
+  /* the reading keeps the corner it has in the site's cards */
+  .share .panel { border-radius: 2.4em; }
   .share .fan { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 </style>
 </head>
@@ -33,6 +35,10 @@ if (card === 'home') {
   root.innerHTML = `<img class="lockup" src="/design/afterflow/logo/lockup.svg" alt="">
     <div class="words"><h1><span>Afterflow simulates your company.</span><span class="g">Find where AI belongs and prove it before you build.</span></h1></div>
     <div class="pic frost" data-scene="company"><div class="slot"><div class="stage"><af-scene name="company"></af-scene></div></div></div>`;
+} else if (card === 'product') {
+  root.innerHTML = `<img class="lockup" src="/design/afterflow/logo/lockup.svg" alt="">
+    <div class="words"><h1><span>Find where AI belongs.</span><span class="g">Watch it work first.</span></h1></div>
+    <div class="pic frost" data-scene="request"><div class="slot"><div class="stage"><af-scene class="lite" name="request"></af-scene></div></div></div>`;
 } else {
   root.innerHTML = `<img class="lockup" src="/design/afterflow/logo/lockup.svg" alt="">
     <div class="words"><p class="kicker">Introducing RehearsalBench</p><h1><span>Can AI run your company?</span></h1><p class="when">Ten AI models ran simulated bank contact centres built from real call records.</p></div>
@@ -40,6 +46,7 @@ if (card === 'home') {
 }
 </script>
 <script src="/assets/floor.js"></script>
+<script src="/assets/product-scenes.js"></script>
 <script src="/assets/scenes.js"></script>
 </body>
 </html>

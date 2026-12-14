@@ -1,0 +1,290 @@
+/* ---------- the product page. Its parts are the style guide's: the stage (a stack of cards that steps and a card that opens),
+   frosted cards around a scene, rows between hairlines, the choice track, icon buttons. Its floor and its product scenes are
+   the home page's, drawn by the same engine. Classes are prefixed pp- (the page) and st- (the stage). ---------- */
+
+/* ---------- the page's own scenes: each one's field, named once. The floor's two scenes take the home page floor's field. ---------- */
+[data-scene=request],af-scene[name=request],[data-scene=floor],af-scene[name=floor]{--field:radial-gradient(70% 50% at 82% 4%,#F4F6E4 0,transparent 62%),linear-gradient(180deg,#C6DFF5 0%,#D9EAF5 38%,#E4F0DC 62%,#C9E3B9 100%)}
+[data-scene=poc],af-scene[name=poc]{--field:radial-gradient(80% 70% at 86% 4%,#F1ECFB 0,transparent 60%),linear-gradient(180deg,#D8DFF6,#E5E3F5 55%,#D3E7EE)}
+[data-scene=review],af-scene[name=review]{--field:radial-gradient(80% 70% at 14% 96%,#FBEFD3 0,transparent 60%),linear-gradient(180deg,#F7DDD3,#F3E0EA 55%,#DEDDF3)}
+/* the floor moves behind its reading, so the reading keeps its blur */
+af-scene[name=request] .panel{-webkit-backdrop-filter:blur(1.6em) saturate(1.15);backdrop-filter:blur(1.6em) saturate(1.15)}
+af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* the floor with no reading: the camera frames the whole scene */
+.sc.nf .co.panel{display:none}
+/* the page's two small scenes are 50em by 40em pictures, as the steps' small scenes are. A mark is a ring that fills with its
+   colour when it turns on. */
+.sc .fw .nd,.sc .krow .nd{--on:0;--kc:var(--go);position:absolute;display:grid;place-items:center;width:2.8em;height:2.8em;border-radius:50%;background:color-mix(in srgb,var(--kc) calc(var(--on)*100%),#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) calc(var(--on)*100%),var(--idle))}
+.sc .fw .nd svg,.sc .krow .nd svg{width:66%;height:66%;fill:none;stroke:color-mix(in srgb,#fff calc(var(--on)*100%),var(--idle));stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* poc: the built agent. Its name and a Run button sit over a rule. Under it is one line of flow: the request in its box, the
+   routing agent's mark, and the box of the team it is sent to, which takes a green tint once a request has reached it. Parts
+   are placed by --x and --y, in the scene's em. */
+.sc .fw{inset:0}
+.sc .fw::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:6.7em;height:1px;background:var(--line)}
+.sc .fw .wr{--run:0;position:absolute;right:var(--pad);top:1.75em;display:flex;align-items:center;gap:.6em;height:3.6em;padding:0 1.5em 0 1.1em;border-radius:1.1em;background:var(--ink);color:#fff;font-style:normal}
+.sc .fw .wr b{font-size:1.8em;font-weight:500;line-height:1}
+.sc .fw .wr svg{width:1.7em;height:1.7em;fill:#fff}
+.sc .fw .wr .pl{opacity:calc(1 - var(--run))}
+.sc .fw .wr .sq{opacity:var(--run)}
+.sc .fw .wc{position:absolute;left:calc(var(--x)/1.7*1em);top:calc(var(--y)/1.7*1em);font-size:1.7em;color:var(--sub);white-space:nowrap}
+.sc .fw .wc.c{translate:-50% 0}
+.sc .fw .wb{position:absolute;left:calc(var(--x)*1em);top:12.2em;width:15em;height:10.4em;border-radius:1.2em}
+.sc .fw .wb.rq{background:var(--blue-l)}
+.sc .fw .wb.to{box-shadow:inset 0 0 0 1px var(--idle)}
+.sc .fw .wb.to i{position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--go) 16%,#fff);opacity:0}
+.sc .fw .wl{position:absolute;background:var(--idle)}
+.sc .fw .nd{left:calc(var(--x)*1em - 1.4em);top:calc(var(--y)*1em - 1.4em)}
+.sc .fw .nd.big{width:4.4em;height:4.4em;left:calc(var(--x)*1em - 2.2em);top:calc(var(--y)*1em - 2.2em)}
+.sc .fw .nd.on{--on:1;--kc:var(--ink)}
+.sc .fw .nd.k-agent svg{width:70%;height:70%;stroke:none;fill:#fff}
+.sc .fw .wd{position:absolute;top:17.4em;width:1.3em;height:1.3em;margin:-.65em 0 0 -.65em;border-radius:50%;background:var(--go);box-shadow:0 0 0 .35em rgb(87 174 122 / .22);opacity:0}
+.sc .fw .wq{position:absolute;left:calc(var(--x)/1.9*1em);top:calc((var(--y) - 1.1)/1.9*1em);width:6.5em;height:1.3em;font-size:1.9em;font-weight:500;white-space:nowrap}
+/* review: simulated weeks fan out from today to rollout. The one that goes wrong is red, with a mark where the risk was found;
+   under the chart is that risk in words, its mark in the same red. */
+.sc .fan,.sc .krow{--risk:#E5484D}
+.sc .fan{left:0;top:6.4em;width:47.2em;height:18.4em}
+.sc .fan svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sc .fan path{fill:none;stroke:var(--idle);stroke-width:1.6;stroke-linecap:round}
+.sc .fan .fp{stroke-dasharray:1;stroke-dashoffset:1}
+.sc .fan .fp.bad{stroke:var(--risk);stroke-width:2.6}
+.sc .fan .roll{stroke:var(--sub);stroke-width:1.6;stroke-dasharray:.1 6}
+.sc .fan circle{fill:var(--idle)}
+.sc .fan circle.bad{fill:var(--risk)}
+.sc .fan circle.now{fill:var(--ink)}
+.sc .fan .fm,.sc .fan .fr{position:absolute;left:20.57em;top:13.34em;width:2.2em;height:2.2em;margin:-1.1em 0 0 -1.1em;border-radius:50%}
+.sc .fan .fm{background:var(--risk);box-shadow:0 0 0 .35em #fff;scale:0}
+.sc .fan .fr{box-shadow:inset 0 0 0 .16em var(--risk);opacity:0}
+.sc .fc{left:calc(var(--pad)/1.7);top:calc(24.7em/1.7);font-size:1.7em;color:var(--sub);white-space:nowrap}
+.sc .fc.r{left:auto;right:calc(2.2em/1.7)}
+.sc .krow{left:0;right:0;top:var(--ky,27.5em);height:9.4em}
+.sc .krow::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:0;height:1px;background:var(--line)}
+.sc .krow .nd{--kc:var(--risk);left:var(--pad);top:3.3em}
+.sc .krow.ink{--ky:26.3em}
+.sc .krow.ink .nd{--kc:var(--ink)}
+.sc .krow .kq{position:absolute;left:calc((var(--pad) + 4.4em)/2.1);top:.86em;font-size:2.1em;font-weight:500;white-space:nowrap}
+.sc .krow .ks{position:absolute;left:calc((var(--pad) + 4.4em)/1.9);top:2.6em;font-size:1.9em;color:var(--sub);white-space:nowrap}
+/* request on a tall scene: two rows, each with its line, under a shorter reading */
+@container (max-aspect-ratio: 1/1){
+  .rq .co.panel{height:31em}
+  .rq .co .cr:not(:first-of-type) .rb{display:block}
+}
+
+/* ---------- a choice between options: a track one step from its ground, the chosen option on the other colour.
+   Each option is 30px tall with a 44px target. On the page the track is the surface grey; in a card it is the page colour. ---------- */
+.pp-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--color-surface)}
+.pp-seg>*{position:relative;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:9px;font:var(--text-caption);color:var(--color-text-secondary);text-decoration:none;white-space:nowrap;
+  transition:background-color var(--duration-state) var(--ease-state),color var(--duration-state) var(--ease-state)}
+.pp-seg>*::after{content:"";position:absolute;inset:-7px 0}
+.pp-seg>[aria-pressed=true],.pp-seg>[aria-current]{background:var(--color-page);color:var(--color-text)}
+.card .pp-seg{background:var(--color-page)}
+.card .pp-seg>[aria-pressed=true],.card .pp-seg>[aria-current]{background:var(--color-surface)}
+@media (hover:hover) and (pointer:fine){.pp-seg>*:hover{color:var(--color-text)}}
+.pp-foot{justify-content:space-between}
+
+/* ---------- the opening: the title at the left, what Afterflow does at the right, then the floor on the page's full columns ---------- */
+.pp-lede{grid-column:8/12;align-self:end}
+.pp-lede .text-lead{color:var(--color-text-secondary)}
+.pp-lede .acts{margin-top:calc(3.2*var(--unit))}
+
+/* ---------- the stage, from the style guide: a headline, a button, a stack of cards and a card that opens.
+   Every size is a multiple of --u: the page's unit on a wide screen, 1/37.5 of the stage on a phone. ---------- */
+.js .st-plain{display:none}
+html:not(.js) .st-hold{display:none}
+.st-plain{margin-top:calc(5*var(--unit))}
+.st-plain li{border-top:1px solid var(--color-hairline);padding-block:calc(2*var(--unit))}
+.st-plain p{margin-top:calc(.8*var(--unit));color:var(--color-text-secondary);max-width:var(--measure-body)}
+.st-hold{margin-top:calc(2*var(--unit))}
+.st{--u:var(--unit);--b:var(--size-button);--cw:56;--ch:45.6;position:sticky;top:var(--bar);height:calc(81*var(--u));max-width:var(--grid-max-width);margin-inline:auto;overflow:hidden;user-select:none;-webkit-user-select:none;outline-offset:-3px}
+.st-ruler{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
+.st-ruler i{display:block;height:1px}
+.st-col{position:absolute;left:var(--tx,0);top:0;height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(5*var(--u));z-index:6;pointer-events:none}
+.st-hd{display:flex;flex-direction:column;gap:calc(.5*var(--u))}
+.st-mask{position:relative;overflow:hidden;width:calc(46*var(--u));padding-bottom:calc(.4*var(--u))}
+.st-mask+.st-mask{padding-bottom:calc(.8*var(--u))}
+.st-ln{display:block;font:var(--text-title);letter-spacing:var(--tracking-title);white-space:nowrap;will-change:transform}
+.st-btns{position:relative;display:flex;gap:var(--space-button-gap);pointer-events:auto}
+.st .ib{position:relative}
+/* an icon sits behind a mask of its own size, so one icon can slide out as the next slides in */
+.st-ic{position:relative;overflow:hidden;width:var(--size-icon);height:var(--size-icon)}
+.st-ic .icn{position:absolute;inset:0;display:grid;place-items:center}
+.st-bkw{position:absolute;z-index:6;left:var(--bx,0);top:calc(50% - var(--b)/2);overflow:hidden;padding:7px;margin:-7px}
+.st-bki{display:flex;transform:translateX(150%)}
+.st-bki .ib{box-shadow:0 calc(.2*var(--u)) calc(.8*var(--u)) rgb(0 0 0 / .06)}
+.st-dots{position:absolute;right:calc(8.1*var(--u));top:50%;translate:0 -50%;display:grid;gap:calc(.8*var(--u));z-index:4}
+.st-dots i{width:3px;height:3px;border-radius:50%;background:var(--color-text);opacity:.2;transition:opacity .25s var(--ease-out)}
+.st-dots i.on{opacity:1}
+.st-ul{position:absolute;left:var(--sx,0);top:0;width:calc(var(--cw)*var(--u));height:100%;perspective:calc(150*var(--u));transform-style:preserve-3d}
+/* a card waiting in the stack is the hairline grey; every card steps to its next place on one spring */
+.st-ul li{position:absolute;left:0;top:calc(50% - var(--ch)/2*var(--u));width:calc(var(--cw)*var(--u));height:calc(var(--ch)*var(--u));border-radius:calc(3.2*var(--u));background:var(--color-hairline);transform-style:preserve-3d;will-change:transform;cursor:pointer;
+  transition:transform 1s var(--spring-step,var(--ease-out))}
+.st.zooming .st-ul li{transition:none}
+.st-fd{position:absolute;left:var(--sx,0);width:calc(var(--cw)*var(--u));height:calc(8*var(--u));z-index:3;pointer-events:none}
+.st-fd.t{top:0;background:linear-gradient(var(--color-page),transparent)}
+.st-fd.b{bottom:0;background:linear-gradient(transparent,var(--color-page))}
+/* a card: frosted glass in its scene's colours around a product scene. The scene is one picture: it scales with the card and
+   never rewraps, so the card can grow with its scene still playing. */
+.st-media{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;overflow:hidden;container-type:size}
+.st-media .slot{--sr:5.6cqw;width:calc(100% - 7.2cqw);aspect-ratio:5/4}
+.st-ul .st-media{opacity:0;transition:opacity var(--duration-fade) var(--ease-out)}
+.st-ul .act .st-media{opacity:1}
+.st-zoom{position:absolute;z-index:5;overflow:hidden;display:none;cursor:pointer;container-type:size;touch-action:pan-x}
+.st-zoom .st-media{container-type:normal}
+.st-ov{position:absolute;inset:0;padding:calc(6*var(--u));display:flex;flex-direction:column;justify-content:space-between;opacity:0;pointer-events:none}
+.st-ov h4{font:var(--text-caption);font-size:max(14px,1.4*var(--u));line-height:1.2;font-weight:400;margin:0;color:var(--color-text)}
+.st-ov p{font-size:max(17px,2.1*var(--u));line-height:1.38}
+.st-row{display:block;overflow:hidden}
+.st-row>span{display:block;white-space:nowrap}
+/* the stage on a phone, as the guide sets it: the headline centred at the top, a square card, the button at the bottom */
+.st.ph{--cw:33.5;--ch:27.3;max-width:400px}
+.ph .st-col{left:0;right:0;justify-content:space-between;align-items:center;padding:calc(2*var(--u)) 0 calc(6*var(--u));gap:0}
+.ph .st-hd{align-items:center}
+.ph .st-mask{width:calc(33.5*var(--u));text-align:center}
+.ph .st-ln{font-size:max(22px,2.2*var(--u))}
+.ph .st-ul,.ph .st-fd{left:calc(2*var(--u))}
+.ph .st-dots{right:calc(.8*var(--u))}
+.ph .st-bkw{left:calc(100% - 2*var(--u) - var(--b));top:calc(100% - 6*var(--u) - var(--b))}
+.ph .st-ov{padding:calc(4*var(--u))}
+.ph .st-ov p{font-size:max(17px,1.9*var(--u))}
+/* the waiting cards stay clear of the headline above the stack and the button below it */
+.ph .st-fd{height:calc(16*var(--u))}
+.ph .st-fd.t{background:linear-gradient(var(--color-page) 62%,transparent)}
+.ph .st-fd.b{background:linear-gradient(transparent,var(--color-page) 38%)}
+
+/* ---------- how it works: the floor holds in its card while the four steps pass beside it, as text on the page ---------- */
+.pp-how{margin-top:calc(16*var(--unit))}
+.pp-steps{margin-top:calc(5*var(--unit))}
+.pp-stage{grid-column:2/8;position:sticky;top:calc(var(--bar) + 2*var(--unit))}
+.pp-cards{grid-column:8/12;display:flex;flex-direction:column;gap:28vh;padding:8vh 0 30vh}
+.pp-card{scroll-margin-top:30vh}
+.pp-card h3>span{display:block}
+/* a step: its title, then what goes in, what Afterflow does, what comes out and the document it writes, as rows between
+   hairlines with their names in one column. Under the rows is what comes out, as the product shows it: a panel on frosted
+   glass in the step's colours, the way a scene sits in its card. */
+.pp-io{margin-top:calc(2.4*var(--unit));border-bottom:1px solid var(--color-hairline)}
+.pp-io>div{display:grid;grid-template-columns:calc(9.2*var(--unit)) minmax(0,1fr);column-gap:calc(1.6*var(--unit));align-items:baseline;border-top:1px solid var(--color-hairline);padding-block:calc(1.1*var(--unit));font:var(--text-caption)}
+.pp-io dt{color:var(--color-text-secondary)}
+.pp-io dd{font:var(--text-body);color:var(--color-text)}
+.pp-out{--op:calc(1.2*var(--unit));margin-top:calc(2*var(--unit));padding:var(--op);border-radius:calc(2.6*var(--unit))}
+.pp-panel{padding:calc(.6*var(--unit)) calc(1.8*var(--unit));border-radius:calc(2.6*var(--unit) - var(--op));background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 12px 36px rgb(30 60 80 / .14)}
+.pp-rank li:first-child,.pp-chains p:first-child{border-top:0}
+.pp-stops,.pp-sim{padding-block:calc(1.2*var(--unit))}
+/* find hands on the places work waits, ranked by what each is worth a year */
+.pp-rank li{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;column-gap:calc(1*var(--unit));align-items:baseline;border-top:1px solid var(--color-hairline);padding-block:calc(1*var(--unit));font:var(--text-caption);color:var(--color-text)}
+.pp-rank .n{color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+.pp-rank small{display:block;font-size:inherit;color:var(--color-text-secondary)}
+.pp-rank .v{text-align:right;font-variant-numeric:tabular-nums}
+/* propose hands on the change: today's hands and the proposed ones, with the agent in ink */
+.pp-chains p{display:grid;grid-template-columns:4.8em minmax(0,1fr) auto;column-gap:calc(1*var(--unit));align-items:center;border-top:1px solid var(--color-hairline);padding-block:calc(1.2*var(--unit));font:var(--text-caption);color:var(--color-text)}
+.pp-chains b{font-weight:500}
+.pp-chains .ch{display:flex;align-items:center;min-width:0}
+.pp-chains .ch{gap:8px}
+.pp-chains .ch span{white-space:nowrap}
+.pp-chains .ch i{flex:1;min-width:8px;max-width:24px;height:1px;background:var(--color-text-tertiary)}
+.pp-chains .ch .ag{padding:4px 9px;border-radius:8px;background:var(--color-text);color:var(--color-page)}
+.pp-chains .hrs{font-variant-numeric:tabular-nums}
+/* build: a request arrives, the agent reads it, it is sent on. A mark that is on is ink and a circle; off, an empty rounded square. */
+.pp-stops{display:flex;flex-wrap:wrap;align-items:center;row-gap:calc(.8*var(--unit));font:var(--text-caption);color:var(--color-text-secondary)}
+.pp-stops li{display:flex;align-items:center;gap:8px;transition:color var(--duration-state) var(--ease-state)}
+.pp-stops li+li::before{content:"";width:calc(2*var(--unit));height:1px;margin-inline:calc(.8*var(--unit));background:var(--color-hairline)}
+.pp-stops b{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font-weight:400;box-shadow:inset 0 0 0 1px var(--color-text-tertiary);
+  transition:border-radius .28s var(--ease-state),background-color var(--duration-state) var(--ease-state),color var(--duration-state) var(--ease-state),box-shadow var(--duration-state) var(--ease-state)}
+.pp-stops[data-p="0"] li:nth-child(1),.pp-stops[data-p="1"] li:nth-child(-n+2),.pp-stops[data-p="2"] li{color:var(--color-text)}
+.pp-stops[data-p="0"] li:nth-child(1) b,.pp-stops[data-p="1"] li:nth-child(-n+2) b,.pp-stops[data-p="2"] li b{background:var(--color-text);color:var(--color-page);border-radius:50%;box-shadow:none}
+/* simulate: the week's total, the hours saved by the end of each day, a choice of day and that day in words.
+   One mark is ink: the day in view. The rest recede. */
+.pp-fig{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .6em;font:var(--text-caption);color:var(--color-text-secondary)}
+.pp-fig strong{font-weight:400;color:var(--color-text);font-variant-numeric:tabular-nums}
+.pp-chart{--rest:color-mix(in srgb,var(--color-text) 26%,var(--color-page));position:relative;height:calc(7*var(--unit));min-height:56px;margin-top:calc(1.4*var(--unit));
+  /* the week draws as far as the day in view */
+  clip-path:inset(-20% calc(100% - var(--gp,1) * 100%) -20% -2%)}
+.pp-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pp-chart .area{fill:var(--color-surface)}
+.pp-chart .ln{fill:none;stroke:var(--rest);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.pp-chart i{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--rest);scale:.56;transition:scale .9s var(--spring-reveal,var(--ease-out)),background-color .6s var(--ease-state)}
+.pp-chart i.on{background:var(--color-text);scale:1}
+.pp-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:calc(1.2*var(--unit))}
+.pp-days>*{padding:0}
+.pp-dayline{display:grid;overflow:hidden;min-height:1.43em;margin-top:calc(1*var(--unit));padding-bottom:.12em;font:var(--text-caption);color:var(--color-text-secondary)}
+.pp-dayline span{grid-area:1/1;transform:translateY(160%);visibility:hidden;transition:transform var(--duration-flow) var(--ease-flow),visibility 0s var(--duration-flow)}
+.pp-dayline span.up{transform:translateY(-160%)}
+.pp-dayline span.on{transform:none;visibility:visible;transition-delay:0s}
+@media (min-width:1160px) and (min-height:700px){
+  /* one held scene: the scroll position moves the floor's film and the steps beside it */
+  .js .pp-how.pin .pp-steps{height:calc(100svh + 320vh)}
+  .js .pp-how.pin .pp-steps-pin{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));align-items:center}
+  .js .pp-how.pin .pp-stage{position:static;width:100%;max-width:calc((100svh - var(--bar) - 20*var(--unit))*1.6);justify-self:start}
+  .js .pp-how.pin .pp-cards{display:grid;gap:0;padding:0;align-items:start}
+  /* text has no exit move: the block it sits in fades out, and the next block's lines rise */
+  .js .pp-how.pin .pp-card{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity var(--duration-fade) var(--ease-out),visibility 0s var(--duration-fade)}
+  .js .pp-how.pin .pp-card.cur{opacity:1;visibility:visible;transition:opacity var(--duration-fade) var(--ease-out) .18s,visibility 0s}
+}
+
+/* ---------- the systems: three rows of square tiles, each with a system's mark in its own colour. Each row moves the other way
+   from the row above it and sits further back. The button beside the title, or a pointer over a row, holds them. ---------- */
+.pp-sysec>.grid{align-items:end}
+.pp-syctl{grid-column:11/12;justify-self:end}
+.pp-rows{--g:calc(1.2*var(--unit));--tile:max(64px,calc(8.4*var(--unit)));display:grid;row-gap:var(--g);margin-top:calc(5*var(--unit));overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.pp-sys{display:flex;width:max-content;animation:pp-slide 80s linear infinite}
+.pp-sys:nth-child(2){animation-direction:reverse;animation-duration:100s;opacity:.5}
+.pp-sys:nth-child(3){animation-duration:120s;opacity:.22}
+.pp-sys li{flex:none;display:grid;place-items:center;width:var(--tile);height:var(--tile);margin-right:var(--g);border-radius:28%;background:var(--color-page);box-shadow:inset 0 0 0 1px var(--color-hairline)}
+.pp-sys svg{width:42%;height:42%}
+@keyframes pp-slide{to{translate:-50% 0}}
+.pp-sysec.held .pp-sys{animation-play-state:paused}
+@media (hover:hover) and (pointer:fine){.pp-rows:hover .pp-sys{animation-play-state:paused}}
+
+/* ---------- a row that leads to another page, as the home page's publication rows are: on the page's ten columns the words
+   take six and the arrow the last two ---------- */
+@media (min-width:1160px){.pp .pubs a>span:not(.src,.when){grid-column:span 6}.pp .pubs .src{grid-column:span 2}}
+.pp-trio+.sub>.pubs{margin-top:calc(4*var(--unit))}
+
+/* ---------- under the logos: three facts about access and data, side by side, each under a hairline ---------- */
+.pp-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--grid-gutter);margin-top:calc(5*var(--unit))}
+.pp-trio>div{border-top:1px solid var(--color-hairline);padding-top:calc(2*var(--unit))}
+.pp-trio dd{margin-top:calc(1*var(--unit));color:var(--color-text-secondary);max-width:22em}
+
+/* ---------- questions: an accordion of rows between hairlines. One row is open at a time: its plus turns to a cross and its
+   answer's lines rise. ---------- */
+.pp-acc{margin-top:calc(5*var(--unit));border-bottom:1px solid var(--color-hairline)}
+.pp-q{border-top:1px solid var(--color-hairline)}
+.pp-q h3 button{display:flex;align-items:center;justify-content:space-between;gap:calc(2*var(--unit));width:100%;min-height:max(64px,7.2*var(--unit));padding:calc(1.6*var(--unit)) 0;text-align:left}
+.pp-q .pl{flex:none;display:grid;place-items:center;width:var(--size-icon);height:var(--size-icon);transition:rotate .8s var(--spring-turn,var(--ease-press))}
+.pp-q .pl svg{width:var(--size-icon);height:var(--size-icon)}
+.pp-q.open .pl{rotate:45deg}
+.pp-a{overflow:hidden;height:0}
+.pp-a p{padding:0 calc(var(--size-icon) + 4*var(--unit)) calc(2.4*var(--unit)) 0;color:var(--color-text-secondary);max-width:var(--measure-body)}
+
+/* ---------- smaller windows ---------- */
+@media (max-width:1159px){
+  .pp-lede{grid-column:1/-1;margin-top:calc(3.2*var(--unit))}
+  /* the floor stays in view under the bar while the steps scroll past below it */
+  .pp-stage,.pp-cards{grid-column:1/-1}
+  .pp-stage{z-index:5;top:var(--bar);margin-inline:calc(-1*var(--grid-padding));padding:8px var(--grid-padding) 12px;background:var(--color-page)}
+  .pp-stage figure{max-width:560px;margin-inline:auto}
+  .pp-stage .slot{aspect-ratio:16/10}
+  .pp-stage .card-foot{margin-top:calc(1*var(--unit))}
+  .pp-cards{position:relative;z-index:1;gap:calc(8*var(--unit));padding:calc(4*var(--unit)) 0 0}
+  .pp-card{scroll-margin-top:calc(var(--bar) + 440px)}
+  .pp-syctl{grid-column:-2/-1}
+}
+@media (max-width:768px){
+  .pp-how{margin-top:calc(12*var(--unit))}
+  .pp-sysec .t.wide{grid-column:1/4}
+  .pp-trio{grid-template-columns:minmax(0,1fr);row-gap:calc(2.8*var(--unit))}
+  /* a narrow column: the route takes the line under its name, and the stops read down */
+  .pp-chains p{grid-template-columns:minmax(0,1fr) auto;row-gap:calc(.8*var(--unit))}
+  .pp-chains .ch{grid-column:1/-1;grid-row:2}
+  .pp-stops{flex-direction:column;align-items:flex-start}
+  .pp-stops li+li::before{display:none}
+  /* the subtitle is 22px here, under the 24px the lighter grey needs */
+  .pp-card h3 .g{color:var(--color-text-secondary)}
+}
+@media (prefers-reduced-motion:reduce){
+  .st-ul li,.pp-chart i{transition:opacity .3s var(--ease-out)!important}
+  .pp-dayline span{transition:opacity .3s var(--ease-out)}
+  /* the rows stand still: one set of marks each, wrapped and centred */
+  .pp-rows{-webkit-mask-image:none;mask-image:none}
+  .pp-sys{animation:none;width:auto;flex-wrap:wrap;justify-content:center;row-gap:var(--g)}
+  .pp-sys li[aria-hidden]{display:none}
+  .pp-q .pl{transition:none}
+}

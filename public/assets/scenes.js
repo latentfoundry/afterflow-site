@@ -198,6 +198,9 @@ SCENES.approve={dur:9.4,poster:8.1,
    const on=d.at+.75,p=state(seg(t,on,.3)),r=spring(t-on,200,20);d.tg.style.setProperty('--on',p);d.tg.style.rotate=`${(r-1)*90*(t>=on?1:0)}deg`});
   fade(st.root,t,this.dur)}};
 
+/* a page may add scenes of its own: it sets AF_MORE_SCENES before this file loads, and is handed these scenes, curves and helpers */
+if(window.AF_MORE_SCENES)Object.assign(SCENES,window.AF_MORE_SCENES({SCENES,clamp,lerp,flow,state,out,seg,spring,RM,h,s,line,lineIn,swapBox,setSwap,swapPos,riseIn,fade,wrap}));
+
 /* ---------- the element: it plays, pauses and ends the way a film would ---------- */
 customElements.define('af-scene',class extends HTMLElement{
  connectedCallback(){if(this._d)return;const d=this._d=SCENES[this.getAttribute('name')];this._t=0;this.paused=true;this.preload='auto';

@@ -5,9 +5,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
-const css = readFileSync("styles/tokens.css", "utf8") + "\n" + readFileSync("styles/site.css", "utf8");
+const css = ["tokens", "site", "product"].map((name) => readFileSync(`styles/${name}.css`, "utf8")).join("\n");
 const cards = [
   { name: "home", out: "public/opengraph-image.png", scene: 2.9 },
+  { name: "product", out: "public/product/opengraph-image.png", scene: 17.2 },
   { name: "rehearsalbench", out: "public/research/rehearsalbench/opengraph-image.png" },
 ];
 
