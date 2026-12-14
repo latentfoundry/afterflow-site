@@ -161,7 +161,7 @@ const FAQ: [string, string][] = [
   ["What does a first engagement look like?", "We take one process through the four steps, starting from a few exports and interviews. The proof of concept takes days, and a pilot can run on synthetic or de-identified data. Once you sign off, we build it and hand it to your team."],
   ["How are decisions governed and audited?", "You decide which steps a person approves, and every decision is logged with its evidence. Each step also writes its sign-off document, from the problem statement to the runbook."],
   ["What if the agent gets it wrong?", "You find out in the simulation, before it reaches anyone. In the week on this page, the agent got Thursday wrong and a person caught it."],
-  ["What does the simulation catch that a pilot would miss?", "It catches knock-on effects. When an agent clears one queue, the work it passes on can pile up somewhere else. Simulated weeks show that before rollout."],
+  ["What does the simulation catch that a pilot would miss?", "It runs thousands of weeks where a pilot runs a few, so you see the rare bad week and where work piles up downstream. It shows staff sticking to the old way and customers calling back, and checks whether an agent can reach data it shouldn’t."],
   ["How is this different from process mining?", "Process mining shows how work ran. Afterflow builds the fix and tests it before you roll it out."],
 ];
 
