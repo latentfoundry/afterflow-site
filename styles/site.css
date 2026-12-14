@@ -260,7 +260,7 @@ af-scene{position:absolute;inset:0;display:block;container-type:size;overflow:hi
 [data-scene=approve],af-scene[name=approve]{--field:radial-gradient(80% 70% at 82% 100%,#F7EFC8 0,transparent 60%),linear-gradient(180deg,#D2E9D4,#E2F0D9 50%,#CCE3EE)}
 af-scene[name]{background:var(--field)}
 .sc{position:absolute;inset:0;font-size:1cqw;line-height:1.16;color:var(--ink);font-family:var(--font-sans);--in:3.2em;--pad:3.2em;--top:2.8em;--r0:12em;--rh:13.2em;--d0:13.4em;--dh:6.4em}
-.panel{--pr:max(4px,calc(var(--sr,2.4em) - var(--in)));position:absolute;inset:var(--in);border-radius:var(--pr);background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 1.2em 3.6em rgb(30 60 80 / .14);-webkit-backdrop-filter:blur(1.6em) saturate(1.15);backdrop-filter:blur(1.6em) saturate(1.15)}
+.panel{--pr:max(1.6em,calc(var(--sr,2.4em) - var(--in)));position:absolute;inset:var(--in);border-radius:var(--pr);background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 1.2em 3.6em rgb(30 60 80 / .14);-webkit-backdrop-filter:blur(1.6em) saturate(1.15);backdrop-filter:blur(1.6em) saturate(1.15)}
 .panel .in{position:absolute;inset:0}
 /* only the floor moves behind its panel. The step scenes' panels sit on a still field, where a blur changes nothing on screen and
    costs a phone a pass on every frame. */
@@ -285,14 +285,18 @@ af-scene:not([name=company]) .panel{-webkit-backdrop-filter:none;backdrop-filter
 .floor .slab,.floor .lobby{fill:#FBF7EE;stroke:none}.floor .corridor{fill:#F2ECDD}
 .floor .room-floor{fill:#FFFDF8}
 .floor .hot{stroke:none;opacity:0;fill:var(--c)}
-.floor .wall .f-top{fill:#FFFFFF}.floor .wall .f-right{fill:#EFE9DC}.floor .wall .f-left{fill:#E1D8C6}
-.floor .desk .f-top{fill:#F3E6CC}.floor .desk .f-right{fill:#E5D3AE}.floor .desk .f-left{fill:#D6C198}
-.floor .screen .f-top{fill:#6E7D88}.floor .screen .f-right{fill:#59676F}.floor .screen .f-left{fill:#47545C}
+/* the floor's walls, desks, screens and chairs have softened corners: each face is outlined in its own colour with round joins,
+   a little wider on the larger pieces */
+.floor .wall polygon,.floor .desk polygon,.floor .screen polygon,.floor .chair polygon{fill:var(--fc);stroke:var(--fc);stroke-width:var(--bw);stroke-linejoin:round}
+.floor .wall{--bw:3px}.floor .desk{--bw:5px}.floor .screen{--bw:2.5px}.floor .chair{--bw:4px}
+.floor .wall .f-top{--fc:#FFFFFF}.floor .wall .f-right{--fc:#EFE9DC}.floor .wall .f-left{--fc:#E1D8C6}
+.floor .desk .f-top{--fc:#F3E6CC}.floor .desk .f-right{--fc:#E5D3AE}.floor .desk .f-left{--fc:#D6C198}
+.floor .screen .f-top{--fc:#6E7D88}.floor .screen .f-right{--fc:#59676F}.floor .screen .f-left{--fc:#47545C}
 .floor .c-blue{--c:var(--blue)}.floor .c-gold{--c:var(--gold)}.floor .c-green{--c:var(--green)}.floor .c-pink{--c:var(--pink)}.floor .c-rose{--c:var(--rose)}.floor .c-lilac{--c:var(--lilac)}.floor .c-teal{--c:var(--teal)}
 .floor .chair{--cc:#A3AFB8}
 .floor[data-f=blue] .chair.c-blue,.floor[data-f=lilac] .chair.c-lilac,.floor[data-f=pink] .chair.c-pink,.floor[data-f=rose] .chair.c-rose{--cc:color-mix(in srgb,var(--c),#2F3E49 22%)}
-.floor .chair polygon{transition:fill .4s var(--ease-out)}
-.floor .chair .f-top{fill:var(--cc)}.floor .chair .f-right{fill:color-mix(in srgb,var(--cc),#2F3E49 16%)}.floor .chair .f-left{fill:color-mix(in srgb,var(--cc),#2F3E49 30%)}
+.floor .chair polygon{transition:fill .4s var(--ease-out),stroke .4s var(--ease-out)}
+.floor .chair .f-top{--fc:var(--cc)}.floor .chair .f-right{--fc:color-mix(in srgb,var(--cc),#2F3E49 16%)}.floor .chair .f-left{--fc:color-mix(in srgb,var(--cc),#2F3E49 30%)}
 /* routes drawn the way a map draws traffic: a white casing, then green where work moves freely, orange where it slows, red where it waits */
 .floor .case,.floor .col,.floor .dash{fill:none;stroke-linecap:round;stroke-linejoin:round}
 /* a road is drawn as one dash of its own length; the gap is twice that, so no part of the next dash shows before it starts drawing */

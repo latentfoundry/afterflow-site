@@ -102,10 +102,20 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
 /* a step: its title, then what goes in, what Afterflow does, what comes out and the document it writes, as rows between
    hairlines with their names in one column. Under the rows is what comes out, as the product shows it: a panel on frosted
    glass in the step's colours, the way a scene sits in its card. */
-.pp-io{margin-top:calc(2.4*var(--unit));border-bottom:1px solid var(--color-hairline)}
-.pp-io>div{display:grid;grid-template-columns:calc(9.2*var(--unit)) minmax(0,1fr);column-gap:calc(1.6*var(--unit));align-items:baseline;border-top:1px solid var(--color-hairline);padding-block:calc(1.1*var(--unit));font:var(--text-caption)}
-.pp-io dt{color:var(--color-text-secondary)}
+/* a step's rows: what goes in, what Afterflow does and what comes out, each with its mark, joined by a line in that order. What
+   comes out has the ink mark and the heavier words. The document it writes sits under a hairline. */
+.pp-io{--ic:36px;margin-top:calc(2.4*var(--unit))}
+.pp-io>div{position:relative;min-height:var(--ic);padding:0 0 calc(1.6*var(--unit)) calc(var(--ic) + 1.4*var(--unit))}
+.pp-io .ic{position:absolute;left:0;top:0;display:grid;place-items:center;width:var(--ic);height:var(--ic);border-radius:calc(var(--ic)*.3);background:var(--color-page);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--color-text) 16%,transparent)}
+.pp-io .ic svg{width:58%;height:58%;fill:none;stroke:var(--color-text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pp-io .k-in::after,.pp-io .k-af::after{content:"";position:absolute;left:calc(var(--ic)/2 - .5px);top:calc(var(--ic) + 4px);bottom:4px;width:1px;background:color-mix(in srgb,var(--color-text) 24%,transparent)}
+.pp-io .k-out .ic{background:var(--color-text);box-shadow:none}
+.pp-io .k-out .ic svg{stroke:var(--color-page)}
+.pp-io dt{font:var(--text-caption);color:var(--color-text-secondary)}
 .pp-io dd{font:var(--text-body);color:var(--color-text)}
+.pp-io .k-out dd{font:var(--text-heading)}
+.pp-io .k-doc{border-top:1px solid var(--color-hairline);padding-top:calc(1.4*var(--unit));padding-bottom:0}
+.pp-io .k-doc .ic{top:calc(1.4*var(--unit))}
 .pp-out{--op:calc(1.2*var(--unit));margin-top:calc(2*var(--unit));padding:var(--op);border-radius:calc(2.6*var(--unit))}
 .pp-panel{padding:calc(.6*var(--unit)) calc(1.8*var(--unit));border-radius:calc(2.6*var(--unit) - var(--op));background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .9);box-shadow:0 12px 36px rgb(30 60 80 / .14)}
 .pp-rank li:first-child,.pp-chains p:first-child{border-top:0}
@@ -152,6 +162,13 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
 .pp-dayline span{grid-area:1/1;transform:translateY(160%);visibility:hidden;transition:transform var(--duration-flow) var(--ease-flow),visibility 0s var(--duration-flow)}
 .pp-dayline span.up{transform:translateY(-160%)}
 .pp-dayline span.on{transform:none;visibility:visible;transition-delay:0s}
+/* narrow screens, and wide ones with Reduce Motion: nothing is held. The floor and its choice of step sit in the page, and the
+   chosen step's words sit under it, the others in the same place and hidden, so the section keeps the height of its longest
+   step and nothing below it moves when the step changes. A step's words fade out, and the next step's rise. */
+.pp-how.tabs .pp-stage{position:static}
+.pp-how.tabs .pp-cards{display:grid;gap:0;padding:0;align-items:start}
+.pp-how.tabs .pp-card{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity var(--duration-fade) var(--ease-out),visibility 0s var(--duration-fade)}
+.pp-how.tabs .pp-card.cur{opacity:1;visibility:visible;transition:opacity var(--duration-fade) var(--ease-out) .18s,visibility 0s}
 @media (min-width:1160px) and (min-height:700px){
   /* one held scene: the scroll position moves the floor's film and the steps beside it */
   .js .pp-how.pin .pp-steps{height:calc(100svh + 400vh)}
@@ -197,6 +214,13 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
 .pp-q .pl svg{width:var(--size-icon);height:var(--size-icon)}
 .pp-q.open .pl{rotate:45deg}
 .pp-a{overflow:hidden;height:0}
+/* the questions past the first six wait behind a last row in the same style, in grey sans. Pressed, they rise in and it goes. */
+.js .pp-q.more{display:none}
+.pp-more{display:none}
+.js .pp-more{display:flex;align-items:center;justify-content:space-between;gap:calc(2*var(--unit));width:100%;min-height:max(64px,7.2*var(--unit));padding-block:calc(1.6*var(--unit));border-bottom:1px solid var(--color-hairline);text-align:left;font:var(--text-body);color:var(--color-text-secondary);transition:color var(--duration-state) var(--ease-state)}
+.pp-more .pl{flex:none;display:grid;place-items:center;width:var(--size-icon);height:var(--size-icon)}
+.pp-more .pl svg{width:var(--size-icon);height:var(--size-icon)}
+@media (hover:hover) and (pointer:fine){.pp-more:hover{color:var(--color-text)}}
 .pp-a p{padding:0 calc(var(--size-icon) + 4*var(--unit)) calc(2.4*var(--unit)) 0;color:var(--color-text-secondary);max-width:var(--measure-body)}
 
 /* ---------- smaller windows ---------- */
@@ -209,12 +233,14 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
   .pp-lede{grid-column:1/-1;margin-top:calc(3.2*var(--unit))}
   /* the floor stays in view under the bar while the steps scroll past below it */
   .pp-stage,.pp-cards{grid-column:1/-1}
+  /* without scripts the floor stays in view under the bar while the steps scroll past below it */
   .pp-stage{z-index:5;top:var(--bar);margin-inline:calc(-1*var(--grid-padding));padding:8px var(--grid-padding) 12px;background:var(--color-page)}
+  .pp-how.tabs .pp-stage{margin-inline:0;padding:0;background:none}
+  .pp-how.tabs .pp-cards{margin-top:calc(3.2*var(--unit))}
   .pp-stage figure{max-width:560px;margin-inline:auto}
   .pp-stage .slot{aspect-ratio:16/10}
   .pp-stage .card-foot{margin-top:calc(1*var(--unit))}
-  .pp-cards{position:relative;z-index:1;gap:calc(8*var(--unit));padding:calc(4*var(--unit)) 0 0}
-  .pp-card{scroll-margin-top:calc(var(--bar) + 440px)}
+  .pp-cards{position:relative;z-index:1}
   .pp-syctl{grid-column:-2/-1}
 }
 @media (max-width:768px){
@@ -227,6 +253,37 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
   /* the subtitle is 22px here, under the 24px the lighter grey needs */
   .pp-card h3 .g{color:var(--color-text-secondary)}
 }
+/* a narrow screen that holds the steps: the floor and the chosen step's title and what it hands on, one screen tall under the
+   bar, while the scroll moves the floor and the step. The rows of each step are left out. */
+@media (max-width:1159px){
+  .js .pp-how.hold .pp-steps{height:calc(100svh + 300vh)}
+  .js .pp-how.hold .pp-steps-pin{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));align-content:start;row-gap:0}
+  .js .pp-how.hold .pp-stage{position:static;margin:0;padding:8px 0 0;background:none}
+  .js .pp-how.hold .pp-cards{display:grid;gap:0;padding:0;margin-top:calc(1.2*var(--unit));align-items:start}
+  .js .pp-how.hold .pp-card{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity var(--duration-fade) var(--ease-out),visibility 0s var(--duration-fade)}
+  .js .pp-how.hold .pp-card.cur{opacity:1;visibility:visible;transition:opacity var(--duration-fade) var(--ease-out) .18s,visibility 0s}
+  .js .pp-how.hold .pp-card .pp-io,.js .pp-how.hold .pp-dayline{display:none}
+  .js .pp-how.hold .pp-stage .slot{aspect-ratio:16/9;height:var(--fh,auto)}
+  .js .pp-how.hold .pp-out{margin-top:calc(.9*var(--unit))}
+  /* the floor's picture turns over to show the step's rows. The button sits beside the steps at the phone's button size, and
+     the back is a panel the size of the picture with the step's rows on it. */
+  .js .pp-how.hold .pp-stage figure{--size-button:var(--size-target)}
+  .js .pp-how.hold .pp-seg>*{padding:0 9px}
+  .js .pp-how.hold .pp-flip{display:flex}
+  .pp-stage figure.back af-scene{visibility:hidden}
+  .pp-stage figure.back .pp-back{display:grid}
+}
+.pp-flip{display:none}
+.pp-back{display:none;position:absolute;inset:0;z-index:1;align-content:center;padding:calc(1*var(--unit)) calc(1.4*var(--unit));background:rgb(255 255 255 / .86)}
+/* on the back the rows are smaller: each mark beside its name and words, run on as one line where they fit */
+.pp-back .pp-io{--ic:24px;margin:0}
+.pp-back .pp-io>div{padding:2px 0 calc(.9*var(--unit)) calc(var(--ic) + 10px);font:var(--text-caption)}
+.pp-back .pp-io dt,.pp-back .pp-io dd{display:inline;font:inherit}
+.pp-back .pp-io dt{margin-right:.4em}
+.pp-back .pp-io .k-out dd{font:inherit;font-weight:500}
+.pp-back .pp-io .ic{border-radius:7px}
+.pp-back .pp-io .k-doc{padding:calc(.9*var(--unit)) 0 0 calc(var(--ic) + 10px)}
+.pp-back .pp-io .k-doc .ic{top:calc(.9*var(--unit) - 2px)}
 @media (prefers-reduced-motion:reduce){
   .pp-chart i{transition:none!important}
   .pp-dayline span{transition:opacity .3s var(--ease-out)}

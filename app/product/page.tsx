@@ -26,6 +26,7 @@ type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 /* Heroicons outline, as the guide's set names them */
 const ICON = {
   plus: "M12 4.5v15m7.5-7.5h-15",
+  info: "m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z",
 };
 function Svg({ k }: { k: keyof typeof ICON }) {
   return (
@@ -113,20 +114,55 @@ function Week() {
 }
 
 /* the four steps beside the floor: a title in two lines, the step as rows, then what comes out as the product shows it */
-const STEPS: { ink: string; grey: string; inp: string; does: string; out: string; doc: string; tint: string; piece: React.ReactNode }[] = [
-  { ink: "Find where work stalls.", grey: "Ranked by what each fix is worth.", inp: "A few exports and interviews", does: "Maps how work moves between your teams", out: "Bottlenecks, ranked by value", doc: "Problem statement", tint: "find", piece: <Ranked /> },
-  { ink: "Propose the fix.", grey: "Today and proposed, side by side.", inp: "The ranked bottlenecks", does: "Sets out the step an agent takes over", out: "A change, with a person in charge of it", doc: "Business case", tint: "test", piece: <Chains /> },
-  { ink: "Build a proof of concept.", grey: "In days, as something you can run.", inp: "The proposed change", does: "Builds it", out: "A proof of concept you can run", doc: "Solution design", tint: "poc", piece: <Stops /> },
-  { ink: "Simulate it in your company.", grey: "A typical week, run both ways.", inp: "The proof of concept", does: "Runs simulated weeks of your company", out: "Time saved and risks, before rollout", doc: "AI impact assessment and change request", tint: "review", piece: <Week /> },
+/* a mark for what each row of a step is: what goes in, what Afterflow does, what comes out, and the document it writes */
+const MARK: Record<string, React.ReactNode> = {
+  doc: <><rect x="7" y="4" width="18" height="24" rx="4" /><path d="M12 11h8M12 16h8M12 21h5" /></>,
+  map: <><circle cx="6" cy="16" r="3" /><circle cx="26" cy="8" r="3" /><circle cx="26" cy="24" r="3" /><path d="M9 16c8 0 6-8 14-8M9 16c8 0 6 8 14 8" /></>,
+  ranked: <path d="M6 8h20M6 16h13M6 24h8" strokeWidth={3.4} />,
+  route: <><path d="M4 10h7c7 0 7 12 14 12h3M4 22h7" /><circle cx="16" cy="16" r="3" /></>,
+  sides: <><rect x="5" y="6" width="9" height="20" rx="3" /><rect x="18" y="6" width="9" height="20" rx="3" /></>,
+  build: <><rect x="5" y="17" width="10" height="10" rx="2.5" /><rect x="17" y="17" width="10" height="10" rx="2.5" /><rect x="11" y="5" width="10" height="10" rx="2.5" /></>,
+  run: <><rect x="4" y="6" width="24" height="20" rx="4" /><path d="M14 12l6 4-6 4z" /></>,
+  weeks: <><rect x="5" y="6" width="22" height="20" rx="4" /><path d="M5 12h22M11 6V4M21 6V4M10 18h3M16 18h3M22 18h1" /></>,
+  rollout: <path d="M5 26h22M6 21c7 0 8-4 11-8s5-6 9-6" />,
+  signed: <><rect x="7" y="4" width="18" height="24" rx="4" /><path d="M11.5 16.5l3.2 3.2 6-7" /></>,
+};
+function Io({ s }: { s: (typeof STEPS)[number] }) {
+  const rows: [string, string, string, string][] = [["in", "In", s.inp, s.marks[0]], ["af", "Afterflow", s.does, s.marks[1]], ["out", "Out", s.out, s.marks[2]], ["doc", "For sign-off", s.doc, "signed"]];
+  return (
+    <dl className="pp-io">
+      {rows.map(([k, name, text, m]) => (
+        <div className={`k-${k}`} key={k}>
+          <dt><span className="ic" aria-hidden="true"><svg viewBox="0 0 32 32">{MARK[m]}</svg></span>{name}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const STEPS: { ink: string; grey: string; inp: string; does: string; out: string; doc: string; marks: [string, string, string]; tint: string; piece: React.ReactNode }[] = [
+  { ink: "Find where work stalls.", grey: "Ranked by what each fix is worth.", inp: "A few exports and interviews", does: "Maps how work moves between your teams", out: "Bottlenecks, ranked by value", doc: "Problem statement", marks: ["doc", "map", "ranked"], tint: "find", piece: <Ranked /> },
+  { ink: "Propose the fix.", grey: "Today and proposed, side by side.", inp: "The ranked bottlenecks", does: "Sets out the step an agent takes over", out: "A change, with a person in charge of it", doc: "Business case", marks: ["ranked", "route", "sides"], tint: "test", piece: <Chains /> },
+  { ink: "Build a proof of concept.", grey: "In days, as something you can run.", inp: "The proposed change", does: "Builds it", out: "A proof of concept you can run", doc: "Solution design and change request", marks: ["route", "build", "run"], tint: "poc", piece: <Stops /> },
+  { ink: "Simulate it in your company.", grey: "A typical week, run both ways.", inp: "The proof of concept", does: "Runs simulated weeks of your company", out: "Time saved and risks, before rollout", doc: "AI impact assessment", marks: ["run", "weeks", "rollout"], tint: "review", piece: <Week /> },
 ];
 
+/* the questions in the order a buyer's security and operations people ask them. The first SHOWN are on the page; the rest
+   come with "Show more". */
+const SHOWN = 6;
 const FAQ: [string, string][] = [
-  ["How is this different from process mining?", "Process mining shows how work ran. Afterflow builds the fix and tests it in simulated weeks against leaving things as they are."],
-  ["How much data do you need to start?", "A few exports of operational data and a handful of interviews with the people who do the work. Read-only access to the systems involved comes in where it helps."],
-  ["How far does the proof of concept go?", "It is a working version of the change, built to run in the simulation. Each step writes the document your sign-off asks for, from the problem statement to the runbook. Once the change is signed off, Afterflow builds it and hands it to the team that will run it."],
-  ["What if the agent gets it wrong?", "You see it in the simulation first. In the simulated week on this page, the agent was wrong on Thursday and a person caught it. The agent is tested with a person checking its work."],
-  ["What does the simulation catch that a pilot would miss?", "It shows what else the change moves. When requests stop going to the wrong team, a queue can grow at the right one. The simulation runs whole weeks with the change in place, so you see that before rollout."],
-  ["What does a first engagement look like?", "We take one process through the four steps, starting from a few exports and interviews. A pilot can run on synthetic or de-identified data."],
+  ["How do you meet our security requirements?", "Afterflow runs inside your environment with read-only access, so your data stays under your existing controls and certifications. Our SOC 2 Type I audit is planned for March 2027, with ISO 27001 to follow, and we complete your security review before any pilot."],
+  ["Where does Afterflow run, and where does our data stay?", "In your cloud account or behind your firewall, so your data stays with you. The AI models run in your region."],
+  ["Is our data used to train Afterflow?", "Your data never trains Afterflow without your permission. What Afterflow learns about your company stays yours."],
+  ["Which systems does it connect to, and what access does it need?", "The systems shown above, including Salesforce and Oracle. Access is read-only, with permissions you set. If we don’t have a connector yet, we start from an export."],
+  ["How accurate are the forecasts?", "Three times as precise as the best frontier model on RehearsalBench, our benchmark. Our forecasting model, Aeven, ranks in the top 10% on ForecastBench. After rollout, we score every forecast against what happened."],
+  ["What does a first engagement look like?", "We take one process through the four steps, starting from a few exports and interviews. The proof of concept takes days, and a pilot can run on synthetic or de-identified data. Once you sign off, we build it and hand it to your team."],
+  ["How are decisions governed and audited?", "A person approves every step an agent takes, and every decision is logged with its evidence. Each step also writes its sign-off document, from the problem statement to the runbook."],
+  ["What kind of work is Afterflow suited to?", "Work that waits between teams, like requests sent to the wrong team or approvals held for a weekly board. We start with one process."],
+  ["What if the agent gets it wrong?", "You find out in the simulation, before it reaches anyone. In the week on this page, the agent got Thursday wrong and a person caught it."],
+  ["What does the simulation catch that a pilot would miss?", "It catches knock-on effects. When requests stop going to the wrong team, the right team’s queue can grow. Simulated weeks show that before rollout."],
+  ["How is this different from process mining?", "Process mining shows how work ran. Afterflow builds the fix and tests it before you roll it out."],
 ];
 
 /* three rows of systems, ten to a row */
@@ -201,11 +237,12 @@ export default function Product() {
             <div className="grid pp-steps-pin">
               <div className="pp-stage">
                 <figure className="card frost" data-scene="floor">
-                  <div className="slot"><af-scene id="pp-floor" name="floor" role="img" aria-label="The same floor through the four steps: where work waits, today’s route beside the proposed one, the agent arriving at the desk, and the request replayed for each day of a simulated week. On Thursday the agent is wrong and a person catches it." /></div>
+                  <div className="slot"><div className="pp-back" aria-live="polite" /><af-scene id="pp-floor" name="floor" role="img" aria-label="The same floor through the four steps: where work waits, today’s route beside the proposed one, the agent arriving at the desk, and the request replayed for each day of a simulated week. On Thursday the agent is wrong and a person catches it." /></div>
                   <figcaption className="card-foot pp-foot">
                     <nav className="pp-seg" aria-label="Steps">
                       {["Find", "Propose", "Build", "Simulate"].map((n, i) => <a key={n} href={`#step-${i + 1}`} data-tab={i + 1}>{n}</a>)}
                     </nav>
+                    <span className="btns pp-flip"><button className="ib" type="button" aria-pressed="false" aria-label="Show this step’s details" title="Show this step’s details"><span className="icn"><Svg k="info" /></span></button></span>
                   </figcaption>
                 </figure>
               </div>
@@ -213,12 +250,7 @@ export default function Product() {
                 {STEPS.map((s, i) => (
                   <article className="pp-card" id={`step-${i + 1}`} data-step={i + 1} key={s.ink}>
                     <h3 className="text-subtitle"><span>{s.ink}</span>{" "}<span className="g">{s.grey}</span></h3>
-                    <dl className="pp-io">
-                      <div><dt>In</dt><dd>{s.inp}</dd></div>
-                      <div><dt>Afterflow</dt><dd>{s.does}</dd></div>
-                      <div><dt>Out</dt><dd>{s.out}</dd></div>
-                      <div><dt>For sign-off</dt><dd>{s.doc}</dd></div>
-                    </dl>
+                    <Io s={s} />
                     <div className="pp-out frost" data-scene={s.tint}><div className="pp-panel">{s.piece}</div></div>
                   </article>
                 ))}
@@ -271,12 +303,13 @@ export default function Product() {
           <div className="t wide"><Title ink="Common questions." /></div>
           <ol className="full pp-acc" data-rise="">
             {FAQ.map(([q, a], i) => (
-              <li className="pp-q" key={q}>
+              <li className={i < SHOWN ? "pp-q" : "pp-q more"} key={q}>
                 <h3><button type="button" aria-expanded={i === 0} aria-controls={`a${i}`}><span className="text-subtitle">{q}</span><span className="pl"><Svg k="plus" /></span></button></h3>
                 <div className="pp-a" id={`a${i}`}><p>{a}</p></div>
               </li>
             ))}
           </ol>
+          <button className="full pp-more" type="button" aria-expanded="false"><span>Show {FAQ.length - SHOWN} more questions</span><span className="pl"><Svg k="plus" /></span></button>
         </section>
 
         <Closing ink="See the fix working" grey="before you roll it out." />

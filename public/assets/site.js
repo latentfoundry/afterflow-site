@@ -221,8 +221,11 @@ const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecti
   if(el.hasAttribute('data-lines'))riseLines(el,+el.dataset.at||0);
   if(el.hasAttribute('data-rise'))rise(el,(k++)*80);
   if(el.hasAttribute('data-in')){el.classList.add('in');$$('[data-count]',el).forEach(count)}
-  if(el._open)later(300,el._open)})},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
-(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{intro();$$('[data-lines],[data-rise],[data-in],.btn[data-label]:not([data-intro])').forEach(el=>io.observe(el))});
+  })},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+/* a label button opens once most of it is on screen, a beat after: waiting for the text's reveal line left it showing as a
+   bare square while the page scrolled slowly */
+const bo=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;bo.unobserve(e.target);later(150,e.target._open)}),{threshold:.6});
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{intro();$$('[data-lines],[data-rise],[data-in]').forEach(el=>io.observe(el));$$('.btn[data-label]:not([data-intro])').forEach(el=>bo.observe(el))});
 
 /* a page with motion of its own uses the same moves: the line reveal, the fade and rise, the buttons' icons, and the mover
    that plays the flow curve from rest and hands over to a spring when it is caught */
