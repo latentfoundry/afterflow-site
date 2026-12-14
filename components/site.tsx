@@ -54,11 +54,12 @@ export function BookButton({ intro }: { intro?: boolean }) {
   return <a className="btn lb" data-label="" data-intro={intro ? "ctl" : undefined} href={BOOK}>Book a demo</a>;
 }
 
-export function Closing() {
+/* The closing line. A page may give its own two lines. */
+export function Closing({ ink = "See your company with AI", grey = "before you change it." }: { ink?: string; grey?: string } = {}) {
   return (
     <section className="sec grid cta">
       <div className="t wide">
-        <Title className="text-display" ink="See your company with AI" grey="before you change it." />
+        <Title className="text-display" ink={ink} grey={grey} />
         <div className="acts"><BookButton /></div>
       </div>
     </section>

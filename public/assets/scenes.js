@@ -36,6 +36,7 @@ const SCENES={};
    Then the camera moves in and follows one ticket, with the hours it has taken beside it. The desk sends it to the wrong team,
    where it waits, and it crawls on in red to the team that resolves it. The same ticket runs again with a routing agent at the desk,
    straight to the right team in green, and the camera pulls back. ---------- */
+let floorN=0;
 SCENES.company={dur:17.4,poster:17.6,free:true,
  /* the loop, in seconds: the camera moves in, the first run ends and the camera glides back, the second run starts, the camera pulls back */
  K:{IN:1.8,WAIT:6.1,LEAVE:7.9,BACK:10.2,R2:11.4,DESK2:12.5,OUT:14.9},
@@ -45,9 +46,24 @@ SCENES.company={dur:17.4,poster:17.6,free:true,
  build(root){const F=window.AF_FLOOR,st={F,root},me=this;
   const svg=s('svg',{viewBox:'-770 -110 2240 1400',class:'floor','aria-hidden':'true'});root.appendChild(svg);st.svg=svg;
   const gG=s('g');svg.appendChild(gG);st.ground=gG;st.hot={};const col=[],byRoom=[];Object.entries(F.teams).forEach(([n,t])=>{col[t.room]=t.c;byRoom[t.room]=n});
-  {const sh=s('g',{class:'shade',transform:'translate(0 64)'});for(let k=0;k<5;k++)F.ground.filter(g=>/slab-(left|right)/.test(g.c)).forEach(g=>{const p=s('polygon',{points:g.p.join(' ')});p.style.setProperty('--k',k);sh.appendChild(p)});gG.appendChild(sh)}
-  F.ground.forEach(g=>gG.appendChild(s('polygon',{class:g.c,points:g.p.join(' ')})));
-  F.ground.filter(g=>g.c==='room-floor').forEach((g,i)=>{const p=s('polygon',{class:'hot c-'+col[i],points:g.p.join(' ')});gG.appendChild(p);st.hot[byRoom[i]]=p});
+  /* The slab has softly rounded corners and no walls on its outer edges. Its corners are rounded on the plan, so on screen each
+     one is the quarter of an ellipse the floor's angle makes of a circle. The front of the slab is one shape, the lower outline
+     and the same outline 28 units down, shaded from its left face's colour to its right face's across the front corner. The
+     rooms and the corridor are clipped to the rounded top. */
+  const sb=F.ground.find(g=>g.c==='slab').p,O=[sb[0],sb[1]],U=[sb[2]-sb[0],sb[3]-sb[1]],V=[sb[6]-sb[0],sb[7]-sb[1]],R=40,TH=28,id='afs'+(++floorN);
+  const ra=R/Math.hypot(...U),rb=R/Math.hypot(...V),at=(a,b)=>[O[0]+a*U[0]+b*V[0],O[1]+a*U[1]+b*V[1]],top=[];
+  [[1-ra,rb,-90],[1-ra,1-rb,0],[ra,1-rb,90],[ra,rb,180]].forEach(([ca,cb,a0])=>{for(let k=0;k<=10;k++){const t=(a0+9*k)*Math.PI/180;top.push(at(ca+ra*Math.cos(t),cb+rb*Math.sin(t)))}});
+  const pts=q=>q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  let lo=0,hi=0;top.forEach((p,i)=>{if(p[0]<top[lo][0])lo=i;if(p[0]>top[hi][0])hi=i});
+  const front=[];for(let i=hi;;i=(i+1)%top.length){front.push(top[i]);if(i===lo)break}
+  const side=front.concat(front.slice().reverse().map(p=>[p[0],p[1]+TH])),fx=at(1,1)[0];
+  const defs=s('defs');svg.insertBefore(defs,gG);const cp=s('clipPath',{id:id+'c'});cp.appendChild(s('polygon',{points:pts(top)}));
+  const gr=s('linearGradient',{id:id+'g',gradientUnits:'userSpaceOnUse',x1:fx-R,y1:0,x2:fx+R,y2:0});gr.append(s('stop',{class:'sl',offset:0}),s('stop',{class:'sr',offset:1}));defs.append(cp,gr);
+  {const sh=s('g',{class:'shade',transform:'translate(0 64)'});for(let k=0;k<5;k++){const p=s('polygon',{points:pts(side)});p.style.setProperty('--k',k);sh.appendChild(p)}gG.appendChild(sh)}
+  gG.appendChild(s('polygon',{class:'slab-side',points:pts(side),fill:`url(#${id}g)`}));gG.appendChild(s('polygon',{class:'slab',points:pts(top)}));
+  const gIn=s('g',{'clip-path':`url(#${id}c)`});gG.appendChild(gIn);
+  F.ground.filter(g=>!/^slab/.test(g.c)).forEach(g=>gIn.appendChild(s('polygon',{class:g.c,points:g.p.join(' ')})));
+  F.ground.filter(g=>g.c==='room-floor').forEach((g,i)=>{const p=s('polygon',{class:'hot c-'+col[i],points:g.p.join(' ')});gIn.appendChild(p);st.hot[byRoom[i]]=p});
   /* roads: a white casing, a colour for how freely work moves, and white marks that travel faster where it is free */
   const layers=par=>{const o={};['case','col','dash'].forEach(k=>{o[k]=s('g');par.appendChild(o[k])});return o};
   const road=(L,d,sev)=>{const o={sev};o.case=s('path',{class:'case',d,pathLength:1});o.col=s('path',{class:'col s-'+sev,d,pathLength:1});o.dash=s('path',{class:'dash',d});L.case.appendChild(o.case);L.col.appendChild(o.col);L.dash.appendChild(o.dash);o.len=o.dash.getTotalLength();return o};
@@ -60,7 +76,7 @@ SCENES.company={dur:17.4,poster:17.6,free:true,
   st.runs=[route([[IN,'g',2.8,1.2],['M-113 365L-19 311L500.6 611L594.1 557','g',4.4,1.7],['M594.1 557L500.6 611L647.8 696L554.3 750','r',7.9,1.6]]),
    route([[IN,'g',11.4,1.1],['M-113 365L-19 311L647.8 696L554.3 750','g',12.75,1.9]])];
   const gB=s('g');svg.appendChild(gB);
-  st.boxes=F.boxes.map(b=>{const g=s('g',{class:b.k+(b.c?' c-'+b.c:'')});['f-left','f-right','f-top'].forEach((c,i)=>g.appendChild(s('polygon',{class:c,points:b.f[i].join(' ')})));gB.appendChild(g);return g});
+  st.boxes=F.boxes.filter(b=>!(b.k==='wall'&&b.f[0][1]-b.f[0][7]>40)).map(b=>{const g=s('g',{class:b.k+(b.c?' c-'+b.c:'')});['f-left','f-right','f-top'].forEach((c,i)=>g.appendChild(s('polygon',{class:c,points:b.f[i].join(' ')})));gB.appendChild(g);return g});
   /* the names of the three teams the ticket meets, written the way a map names a place: grey, and ink while the ticket is there */
   /* each line is its own text, placed from the text size on every frame the size changes. An offset written in em would do, but
      Safari keeps the em from the size the text had when it was first drawn, and a second line then lands on the ticket's hours. */
@@ -112,7 +128,10 @@ SCENES.company={dur:17.4,poster:17.6,free:true,
   b.g.style.opacity=seg(tc,K.R2-.3,.3)*end;b.parts.forEach(draw);
   /* the camera: the whole floor, then close on the ticket and following it a little behind, then the whole floor again */
   const v=st.view;let z=0,k=0;if(v){z=flow(seg(tc,K.IN,1.2))-flow(seg(tc,K.OUT,1.2));const W=this.WIDE,Nr=this.NEAR,k0=Math.min(v.w/W.w,v.h/W.h),k1=Math.max(k0,Math.min(v.w/Nr.w,v.h/Nr.h));k=k0*Math.pow(k1/k0,z);
-   let cx=W.x,cy=W.y;if(z>0){const p=[0,.2,.4].map(d=>this.place(st,tc-d,true));cx=lerp(W.x,(p[0].x+p[1].x+p[2].x)/3,z);cy=lerp(W.y,(p[0].y+p[1].y+p[2].y)/3,z)}
+   let cx=W.x,cy=W.y;
+   /* a scene built on this one may set the camera itself: st.cam is where it looks and how close. The view is then written once a frame. */
+   if(st.cam){cx=st.cam.cx;cy=st.cam.cy;k=st.cam.k;z=k1>k0?clamp(Math.log(k/k0)/Math.log(k1/k0)):0}
+   else if(z>0){const p=[0,.2,.4].map(d=>this.place(st,tc-d,true));cx=lerp(W.x,(p[0].x+p[1].x+p[2].x)/3,z);cy=lerp(W.y,(p[0].y+p[1].y+p[2].y)/3,z)}
    const vb=`${(cx-(v.x+v.w/2)/k).toFixed(1)} ${(cy-(v.y+v.h/2)/k).toFixed(1)} ${(v.W/k).toFixed(1)} ${(v.H/k).toFixed(1)}`;
    if(st.vb!==vb){st.vb=vb;st.svg.setAttribute('viewBox',vb)}
    /* roads thicken on screen as the camera moves in, though less than the floor grows. Names keep one size on screen, 14px or more. */

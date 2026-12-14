@@ -146,7 +146,7 @@ if(steps.length)openStep(0,true);
   /* The hold keeps a stretch only for the steps still to watch. A step that played through by itself above the hold gives its stretch
      back, and once Approve has played the hold is gone, so the next scroll moves the page at once instead of scrolling through a
      held list that has nothing left to show. The scroll moves by whatever was taken away above the reader, so nothing on screen moves. */
-  let tall=0;const share=()=>(sv.offsetHeight||innerHeight)*1.5/steps.length;
+  let tall=0;const share=()=>(sv.offsetHeight||innerHeight)*.5;
   spend=k=>{if(!run||k<=first)return;const d=depth();if(k<steps.length&&d>=0)return;
     const y0=list.getBoundingClientRect().top;first=k;run=(steps.length-k)*share();track.style.minHeight=tall+run+'px';stepPlace();
     for(let n=0;n<2;n++){const dy=list.getBoundingClientRect().top-y0;if(Math.abs(dy)<.5)break;const y=scrollY+dy;if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo(0,y)}
@@ -180,7 +180,15 @@ if(steps.length)openStep(0,true);
     if(i!==zone||i!==cur){if(zone!==null&&zone!==i){const o=film(zone);o._scrub=false;o._goal=null;o._after=false}
       const up=zone===null?!above:i<zone;zone=i;if(i!==cur){openStep(i,false,quiet,swap);v.currentTime=up?v.poster:0}
       t0=Math.min(v.currentTime,v.poster);f0=up?1:0;moving=true}
-    else if(!moving){moving=true;t0=Math.min(v.currentTime,v.poster);f0=fPrev}
+    /* A smoothed scroll creeps on for about a second after the wheel stops, and a flick ends the same way. That tail counts as
+       rest: the scene plays on through it. Scrubbing it instead held the scene almost still until the creep ended. */
+    if(speed<.25){fPrev=f;if(moving){clearTimeout(rest);settle()}return}
+    if(!moving){const t=Math.min(v.currentTime,v.poster),pt=Math.min(t/v.poster,.985);
+      /* The scene may have played on by itself while the scroll rested. The held list shows nothing of where the scroll is, so
+         the scroll moves on to where the scene has got to. What is left of the stretch is then what is left of the scene, and
+         a reader who watched most of a scene is not left scrolling through a list where nothing moves. */
+      if(pt>f+.04&&!RM&&!v._held){const to=scrollY+(pt-f)*seg;fPrev=pt;if(lenis)lenis.scrollTo(to,{immediate:true});else scrollTo(0,to);return}
+      moving=true;t0=t;f0=fPrev}
     fPrev=f;
     if(!RM&&!v._held){v._done=false;v._wait=false;if(!v._scrub){v._scrub=true;sync(v)}
       glide(v,f>=f0?t0+(f0<1?(f-f0)/(1-f0):1)*(v.poster-t0):f0>0?t0*f/f0:0)}

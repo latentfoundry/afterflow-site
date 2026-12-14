@@ -5,7 +5,7 @@ import { SYSTEMS } from "@/components/system-logos";
 import "../../styles/product.css";
 
 const description =
-  "Afterflow finds where AI belongs in your company and builds a proof of concept fast. Then it runs it in a simulated copy of your company before you roll it out.";
+  "Afterflow finds where AI belongs in your company and builds a working proof of concept in days. It runs in a simulation of your company, so you see the results before you roll anything out.";
 
 /* The page is not listed yet: it has no link in the bar or the footer, it is left out of the sitemap, and it asks search
    engines not to index it. A link that is sent or scanned still opens it, with its own share image. */
@@ -25,8 +25,6 @@ type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 
 /* Heroicons outline, as the guide's set names them */
 const ICON = {
-  open: "M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15",
-  back: "M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25",
   plus: "M12 4.5v15m7.5-7.5h-15",
 };
 function Svg({ k }: { k: keyof typeof ICON }) {
@@ -38,23 +36,30 @@ function PauseButton({ own }: { own?: boolean }) {
   return <button className="ib" data-act="pause" data-pp-pause={own ? "" : undefined} aria-label={own ? "Pause the logos" : "Pause the scene"} />;
 }
 
-/* the four questions, as cards on the guide's stage. Each card is a product scene; the headline beside the stack is the question
-   and its answer, and the open card's details set Afterflow beside what happens today */
+/* the four questions, as the home page's steps: one open at a time, each with its answer, what happens today, how Afterflow
+   answers it, and a product scene */
 const QUESTIONS = [
-  { scene: "find", ink: "Where should AI go?", grey: "The places where work waits.", af: "Afterflow ranks the places where work waits by what each is worth a year.", today: "Today the choice goes to whoever asks loudest.", alt: "Three places to use AI agents, ranked by value a year." },
-  { scene: "test", ink: "Why is it worth it?", grey: "A forecast before rollout.", af: "The forecast comes from running the proof of concept through simulated weeks of your company.", today: "Today you learn the return once it is in production.", alt: "A simulated week, today against the AI agent, with the time saved adding up." },
-  { scene: "poc", ink: "How would it work?", grey: "A proof of concept you can run.", af: "Afterflow builds it fast from a few exports and interviews.", today: "Today nobody sees it working until the build is done.", alt: "The built agent with a Run button. The routing agent reads each request and sends it to a team, and a person approves each one." },
-  { scene: "review", ink: "What if it goes wrong?", grey: "The simulation finds out first.", af: "It shows where the agent is wrong and what else the change moves.", today: "Today your staff and customers find the risks.", alt: "Simulated weeks fan out from today to rollout. One goes wrong, and the risk is marked where the simulation found it." },
+  { scene: "find", name: "Where should AI go?", ink: "The places where work waits.", grey: "Today the choice goes to whoever asks loudest.", text: "Afterflow ranks the places where work waits by what each is worth a year.", alt: "Three places to use AI agents, ranked by value a year." },
+  { scene: "test", name: "Why is it worth it?", ink: "A forecast before rollout.", grey: "Today you learn the return once it is in production.", text: "The forecast comes from running the proof of concept through simulated weeks of your company.", alt: "A simulated week, today against the AI agent, with the time saved adding up." },
+  { scene: "poc", name: "How would it work?", ink: "A proof of concept you can run.", grey: "Today nobody sees it working until the build is done.", text: "Afterflow builds it in days from a few exports and interviews.", alt: "The built agent with a Run button. The routing agent reads each request and sends it to a team, and a person approves each one." },
+  { scene: "review", name: "What if it goes wrong?", ink: "The simulation finds out first.", grey: "Today your staff and customers find the risks.", text: "It shows where the agent is wrong and what else the change moves.", alt: "Simulated weeks fan out from today to rollout. One goes wrong, and the risk is marked where the simulation found it." },
 ];
 
 /* the simulated week, as the home page has it: hours saved by the end of each day */
 const WEEK = [
-  { k: "mon", d: "Mon", saved: 19.6, line: "Wrong team avoided, 19 h 36 min sooner." },
-  { k: "tue", d: "Tue", saved: 22.9, line: "Queue avoided, 3 h 20 min sooner." },
-  { k: "wed", d: "Wed", saved: 22.9, line: "No difference." },
-  { k: "thu", d: "Thu", saved: 22.9, line: "The agent was wrong, and a person caught it." },
-  { k: "fri", d: "Fri", saved: 36.9, line: "Wrong team avoided, 14 h sooner." },
+  { k: "mon", d: "Mon", sign: "won", saved: 19.6, line: "Wrong team avoided, 19 h 36 min sooner." },
+  { k: "tue", d: "Tue", sign: "slow", saved: 22.9, line: "Queue avoided, 3 h 20 min sooner." },
+  { k: "wed", d: "Wed", sign: "even", saved: 22.9, line: "No difference." },
+  { k: "thu", d: "Thu", sign: "caught", saved: 22.9, line: "The agent was wrong, and a person caught it." },
+  { k: "fri", d: "Fri", sign: "won", saved: 36.9, line: "Wrong team avoided, 14 h sooner." },
 ];
+/* the sign the product gives a day, as the home page draws them: faster, a queue avoided, no difference, caught by a person */
+const SIGN: Record<string, string> = {
+  won: "M6.5 12.5l3.7 3.5 7.3-7.5",
+  slow: "M12 7.5V12l3 2M12 5a7 7 0 1 0 .01 0",
+  even: "M7 10h10M7 14h10",
+  caught: "M12 6a3 3 0 1 0 .01 0M6.5 18.5c.9-3.5 2.9-4.7 5.5-4.7s4.6 1.2 5.5 4.7",
+};
 const X = (i: number) => 10 + i * 20;
 const Y = (h: number) => 90 - (h / 40) * 80;
 
@@ -93,7 +98,9 @@ function Week() {
       <p className="pp-fig"><strong className="text-title">36 h 56 min</strong> <span>saved in this simulated week</span></p>
       <div className="pp-chart" aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path className="area" d={`${d}V100H0Z`} /><path className="ln" d={d} /></svg>
-        {WEEK.map((w, i) => <i key={w.k} data-day={w.k} style={{ "--x": `${X(i)}%`, "--y": `${Y(w.saved)}%` } as Style} />)}
+        {WEEK.map((w, i) => (
+          <i key={w.k} data-day={w.k} data-k={w.sign} style={{ "--x": `${X(i)}%`, "--y": `${Y(w.saved)}%` } as Style}><svg viewBox="0 0 24 24"><path d={SIGN[w.sign]} /></svg></i>
+        ))}
       </div>
       <span className="pp-seg pp-days" id="pp-week" role="group" aria-label="A day of the simulated week">
         {WEEK.map((w) => <button key={w.k} type="button" data-day={w.k} aria-pressed="false">{w.d}</button>)}
@@ -108,8 +115,8 @@ function Week() {
 /* the four steps beside the floor: a title in two lines, the step as rows, then what comes out as the product shows it */
 const STEPS: { ink: string; grey: string; inp: string; does: string; out: string; doc: string; tint: string; piece: React.ReactNode }[] = [
   { ink: "Find where work stalls.", grey: "Ranked by what each fix is worth.", inp: "A few exports and interviews", does: "Maps how work moves between your teams", out: "Bottlenecks, ranked by value", doc: "Problem statement", tint: "find", piece: <Ranked /> },
-  { ink: "Propose the change.", grey: "Today and proposed, side by side.", inp: "The ranked bottlenecks", does: "Sets out the step an agent takes over", out: "A change, with a person in charge of it", doc: "Business case", tint: "test", piece: <Chains /> },
-  { ink: "Build a proof of concept.", grey: "Fast, as something you can run.", inp: "The proposed change", does: "Builds it", out: "A proof of concept you can run", doc: "Solution design", tint: "poc", piece: <Stops /> },
+  { ink: "Propose the fix.", grey: "Today and proposed, side by side.", inp: "The ranked bottlenecks", does: "Sets out the step an agent takes over", out: "A change, with a person in charge of it", doc: "Business case", tint: "test", piece: <Chains /> },
+  { ink: "Build a proof of concept.", grey: "In days, as something you can run.", inp: "The proposed change", does: "Builds it", out: "A proof of concept you can run", doc: "Solution design", tint: "poc", piece: <Stops /> },
   { ink: "Simulate it in your company.", grey: "A typical week, run both ways.", inp: "The proof of concept", does: "Runs simulated weeks of your company", out: "Time saved and risks, before rollout", doc: "AI impact assessment and change request", tint: "review", piece: <Week /> },
 ];
 
@@ -138,7 +145,7 @@ export default function Product() {
           </div>
           <div className="pp-lede">
             <p className="text-lead" data-rise="">
-              Afterflow finds where AI belongs in your company and builds a proof of concept fast. Then it runs it in a simulated copy of your company before you roll it out.
+              {description}
             </p>
             <div className="acts"><BookButton intro /></div>
           </div>
@@ -158,39 +165,32 @@ export default function Product() {
           </div>
         </section>
 
-        {/* ---------- four questions on the guide's stage: a stack of product scenes that steps as the page scrolls, and a card
-            that opens. Without scripts the same words are a plain list. ---------- */}
-        <section className="sec pp-qsec" id="questions">
-          <div className="grid"><div className="t wide"><Title ink="Every AI project has to answer four questions." grey="Afterflow answers them before rollout." /></div></div>
-          <ol className="grid st-plain">
-            {QUESTIONS.map((q) => (
-              <li className="full" key={q.ink}><h3 className="text-subtitle">{q.ink} <span className="g">{q.grey}</span></h3><p>{q.af} {q.today}</p></li>
-            ))}
-          </ol>
-          <div className="st-hold" id="st-hold">
-            <div className="st" id="st" tabIndex={0} role="group" aria-label="The four questions. Arrow keys change the card, Enter opens it and Escape closes it." data-q={JSON.stringify(QUESTIONS)}>
-              <div className="grid st-ruler" aria-hidden="true"><i style={{ gridColumn: "2/6" }} /><i style={{ gridColumn: "6/12" }} /><i style={{ gridColumn: "8/11" }} /></div>
-              <div className="st-col">
-                <div className="st-hd" id="st-hd">
-                  <div className="st-mask"><span className="st-ln" id="st-t1">{QUESTIONS[0].ink}</span></div>
-                  <div className="st-mask"><span className="st-ln g" id="st-t2">{QUESTIONS[0].grey}</span></div>
-                </div>
-                <div className="st-btns" id="st-btns">
-                  <button className="ib" id="st-b1" type="button" aria-label="Open the centre card" title="Open the centre card"><span className="st-ic"><span className="icn"><Svg k="open" /></span></span></button>
-                </div>
-              </div>
-              <div className="st-bkw"><div className="st-bki" id="st-bki"><button className="ib" id="st-bk" type="button" aria-label="Back to the stack" title="Back to the stack" tabIndex={-1}><span className="st-ic"><span className="icn"><Svg k="back" /></span></span></button></div></div>
-              <ul className="st-ul" id="st-ul">
-                {QUESTIONS.map((q, i) => (
-                  <li key={q.ink} data-c={i}>
-                    <div className="st-media frost" data-scene={q.scene}><div className="slot"><af-scene name={q.scene} role="img" aria-label={q.alt} /></div></div>
-                  </li>
-                ))}
-              </ul>
-              <div className="st-fd t" /><div className="st-fd b" />
-              <div className="st-dots" id="st-dots">{QUESTIONS.map((q) => <i key={q.ink} />)}</div>
-              <div className="st-zoom" id="st-zoom" role="button" tabIndex={-1} aria-label="Show details" />
-            </div>
+        {/* ---------- four questions, as the home page's steps: the list holds while the scroll opens each one in turn, and its
+            scene plays as far as the scroll has gone ---------- */}
+        <section className="sec grid pp-qsec" id="questions">
+          <div className="t wide"><Title ink="Every AI project has to answer four questions." grey="Afterflow answers them before rollout." /></div>
+          <div className="full steps-track">
+            <ol className="steps" data-rise="">
+              {QUESTIONS.map((q, i) => (
+                <li className="step" data-controls="" data-scene={q.scene} key={q.name}>
+                  <span className="glass frost" aria-hidden="true" />
+                  <button className="step-head" aria-expanded={i === 0} aria-controls={`q${i + 1}`}>
+                    <span className="n">{i + 1}</span><span className="nm text-heading">{q.name}</span>
+                  </button>
+                  <span className="btns"><PauseButton /></span>
+                  <span className="prog" aria-hidden="true"><i /></span>
+                  <div className="step-body" id={`q${i + 1}`}>
+                    <div className="step-in">
+                      <div>
+                        <h3 className="text-subtitle" data-step-lines=""><span>{q.ink}</span>{" "}<span className="g">{q.grey}</span></h3>
+                        <p data-step-lines="">{q.text}</p>
+                      </div>
+                      <div className="slot"><af-scene data-film="" name={q.scene} role="img" aria-label={q.alt} /></div>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -201,7 +201,7 @@ export default function Product() {
             <div className="grid pp-steps-pin">
               <div className="pp-stage">
                 <figure className="card frost" data-scene="floor">
-                  <div className="slot"><af-scene id="pp-floor" name="floor" role="img" aria-label="The same floor through the four steps: where work waits, one request today, the agent arriving at the desk, and the same request with the agent." /></div>
+                  <div className="slot"><af-scene id="pp-floor" name="floor" role="img" aria-label="The same floor through the four steps: where work waits, today’s route beside the proposed one, the agent arriving at the desk, and the request replayed for each day of a simulated week. On Thursday the agent is wrong and a person catches it." /></div>
                   <figcaption className="card-foot pp-foot">
                     <nav className="pp-seg" aria-label="Steps">
                       {["Find", "Propose", "Build", "Simulate"].map((n, i) => <a key={n} href={`#step-${i + 1}`} data-tab={i + 1}>{n}</a>)}
@@ -238,7 +238,7 @@ export default function Product() {
             treats access and data ---------- */}
         <section className="sec pp-sysec" id="systems">
           <div className="grid">
-            <div className="t wide"><Title ink="Connects to the systems your work runs in." grey="With read-only access, inside your environment." /></div>
+            <div className="t wide"><Title ink="Connects to the systems your work runs in," grey="such as your ticketing, CRM and ERP." /></div>
             <div className="pp-syctl"><PauseButton own /></div>
           </div>
           <div className="pp-rows">
@@ -268,7 +268,7 @@ export default function Product() {
 
         {/* ---------- questions: an accordion of rows between hairlines, one open at a time ---------- */}
         <section className="sec grid" id="faq">
-          <div className="t wide"><Title ink="Fair questions." /></div>
+          <div className="t wide"><Title ink="Common questions." /></div>
           <ol className="full pp-acc" data-rise="">
             {FAQ.map(([q, a], i) => (
               <li className="pp-q" key={q}>
@@ -279,7 +279,7 @@ export default function Product() {
           </ol>
         </section>
 
-        <Closing />
+        <Closing ink="See the fix working" grey="before you roll it out." />
       </main>
       <Footer />
       <Enhance scenes pre={["/assets/product-scenes.js"]} extra={["/assets/product.js"]} />

@@ -4,10 +4,16 @@ import { useEffect } from "react";
 
 /* The page's motion runs once React has hydrated the page, so its scripts never fight React over the DOM.
    Scripts load in order: smooth scrolling, then the product scenes if the page has them, then the page's motion. */
+/* The scripts in public/ keep one address from build to build, and a browser holds on to them for a while. Each build's
+   scripts therefore carry that build's stamp, so a newer page never runs with an older script. While developing, every load
+   is stamped anew. */
+const BUILD = process.env.NEXT_PUBLIC_BUILD ?? "";
+const stamp = (src: string, v: string = BUILD) => (v ? `${src}?v=${v}` : src);
+
 const load = (src: string) =>
   new Promise<void>((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = src;
+    s.src = stamp(src, process.env.NODE_ENV === "development" ? Date.now().toString(36) : BUILD);
     s.onload = () => resolve();
     s.onerror = () => reject(new Error(`Could not load ${src}`));
     document.body.appendChild(s);
@@ -34,7 +40,7 @@ export function Enhance({ scenes = false, pre = [], extra = [] }: { scenes?: boo
   return (
     <>
       {sources.map((src) => (
-        <link key={src} rel="preload" as="script" href={src} />
+        <link key={src} rel="preload" as="script" href={stamp(src)} />
       ))}
     </>
   );

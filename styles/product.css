@@ -1,6 +1,6 @@
-/* ---------- the product page. Its parts are the style guide's: the stage (a stack of cards that steps and a card that opens),
-   frosted cards around a scene, rows between hairlines, the choice track, icon buttons. Its floor and its product scenes are
-   the home page's, drawn by the same engine. Classes are prefixed pp- (the page) and st- (the stage). ---------- */
+/* ---------- the product page. Its parts are the style guide's and the home page's: the steps that open one at a time, frosted
+   cards around a scene, rows between hairlines, the choice track, icon buttons. Its floor and its product scenes are
+   the home page's, drawn by the same engine. Classes are prefixed pp-. ---------- */
 
 /* ---------- the page's own scenes: each one's field, named once. The floor's two scenes take the home page floor's field. ---------- */
 [data-scene=request],af-scene[name=request],[data-scene=floor],af-scene[name=floor]{--field:radial-gradient(70% 50% at 82% 4%,#F4F6E4 0,transparent 62%),linear-gradient(180deg,#C6DFF5 0%,#D9EAF5 38%,#E4F0DC 62%,#C9E3B9 100%)}
@@ -19,7 +19,7 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
    routing agent's mark, and the box of the team it is sent to, which takes a green tint once a request has reached it. Parts
    are placed by --x and --y, in the scene's em. */
 .sc .fw{inset:0}
-.sc .fw::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:6.7em;height:1px;background:var(--line)}
+.sc .fw .wh{position:absolute;left:var(--pad);right:var(--pad);top:6.7em;height:1px;background:var(--line);opacity:0}
 .sc .fw .wr{--run:0;position:absolute;right:var(--pad);top:1.75em;display:flex;align-items:center;gap:.6em;height:3.6em;padding:0 1.5em 0 1.1em;border-radius:1.1em;background:var(--ink);color:#fff;font-style:normal}
 .sc .fw .wr b{font-size:1.8em;font-weight:500;line-height:1}
 .sc .fw .wr svg{width:1.7em;height:1.7em;fill:#fff}
@@ -44,7 +44,7 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
 .sc .fan{left:0;top:6.4em;width:47.2em;height:18.4em}
 .sc .fan svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .sc .fan path{fill:none;stroke:var(--idle);stroke-width:1.6;stroke-linecap:round}
-.sc .fan .fp{stroke-dasharray:1;stroke-dashoffset:1}
+.sc .fan .fp{stroke-dasharray:1 2;stroke-dashoffset:1.02}
 .sc .fan .fp.bad{stroke:var(--risk);stroke-width:2.6}
 .sc .fan .roll{stroke:var(--sub);stroke-width:1.6;stroke-dasharray:.1 6}
 .sc .fan circle{fill:var(--idle)}
@@ -85,69 +85,12 @@ af-scene.lite[name=request] .panel{-webkit-backdrop-filter:none;backdrop-filter:
 .pp-lede .text-lead{color:var(--color-text-secondary)}
 .pp-lede .acts{margin-top:calc(3.2*var(--unit))}
 
-/* ---------- the stage, from the style guide: a headline, a button, a stack of cards and a card that opens.
-   Every size is a multiple of --u: the page's unit on a wide screen, 1/37.5 of the stage on a phone. ---------- */
-.js .st-plain{display:none}
-html:not(.js) .st-hold{display:none}
-.st-plain{margin-top:calc(5*var(--unit))}
-.st-plain li{border-top:1px solid var(--color-hairline);padding-block:calc(2*var(--unit))}
-.st-plain p{margin-top:calc(.8*var(--unit));color:var(--color-text-secondary);max-width:var(--measure-body)}
-.st-hold{margin-top:calc(2*var(--unit))}
-.st{--u:var(--unit);--b:var(--size-button);--cw:56;--ch:45.6;position:sticky;top:var(--bar);height:calc(81*var(--u));max-width:var(--grid-max-width);margin-inline:auto;overflow:hidden;user-select:none;-webkit-user-select:none;outline-offset:-3px}
-.st-ruler{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
-.st-ruler i{display:block;height:1px}
-.st-col{position:absolute;left:var(--tx,0);top:0;height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(5*var(--u));z-index:6;pointer-events:none}
-.st-hd{display:flex;flex-direction:column;gap:calc(.5*var(--u))}
-.st-mask{position:relative;overflow:hidden;width:calc(46*var(--u));padding-bottom:calc(.4*var(--u))}
-.st-mask+.st-mask{padding-bottom:calc(.8*var(--u))}
-.st-ln{display:block;font:var(--text-title);letter-spacing:var(--tracking-title);white-space:nowrap;will-change:transform}
-.st-btns{position:relative;display:flex;gap:var(--space-button-gap);pointer-events:auto}
-.st .ib{position:relative}
-/* an icon sits behind a mask of its own size, so one icon can slide out as the next slides in */
-.st-ic{position:relative;overflow:hidden;width:var(--size-icon);height:var(--size-icon)}
-.st-ic .icn{position:absolute;inset:0;display:grid;place-items:center}
-.st-bkw{position:absolute;z-index:6;left:var(--bx,0);top:calc(50% - var(--b)/2);overflow:hidden;padding:7px;margin:-7px}
-.st-bki{display:flex;transform:translateX(150%)}
-.st-bki .ib{box-shadow:0 calc(.2*var(--u)) calc(.8*var(--u)) rgb(0 0 0 / .06)}
-.st-dots{position:absolute;right:calc(8.1*var(--u));top:50%;translate:0 -50%;display:grid;gap:calc(.8*var(--u));z-index:4}
-.st-dots i{width:3px;height:3px;border-radius:50%;background:var(--color-text);opacity:.2;transition:opacity .25s var(--ease-out)}
-.st-dots i.on{opacity:1}
-.st-ul{position:absolute;left:var(--sx,0);top:0;width:calc(var(--cw)*var(--u));height:100%;perspective:calc(150*var(--u));transform-style:preserve-3d}
-/* a card waiting in the stack is the hairline grey; every card steps to its next place on one spring */
-.st-ul li{position:absolute;left:0;top:calc(50% - var(--ch)/2*var(--u));width:calc(var(--cw)*var(--u));height:calc(var(--ch)*var(--u));border-radius:calc(3.2*var(--u));background:var(--color-hairline);transform-style:preserve-3d;will-change:transform;cursor:pointer;
-  transition:transform 1s var(--spring-step,var(--ease-out))}
-.st.zooming .st-ul li{transition:none}
-.st-fd{position:absolute;left:var(--sx,0);width:calc(var(--cw)*var(--u));height:calc(8*var(--u));z-index:3;pointer-events:none}
-.st-fd.t{top:0;background:linear-gradient(var(--color-page),transparent)}
-.st-fd.b{bottom:0;background:linear-gradient(transparent,var(--color-page))}
-/* a card: frosted glass in its scene's colours around a product scene. The scene is one picture: it scales with the card and
-   never rewraps, so the card can grow with its scene still playing. */
-.st-media{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;overflow:hidden;container-type:size}
-.st-media .slot{--sr:5.6cqw;width:calc(100% - 7.2cqw);aspect-ratio:5/4}
-.st-ul .st-media{opacity:0;transition:opacity var(--duration-fade) var(--ease-out)}
-.st-ul .act .st-media{opacity:1}
-.st-zoom{position:absolute;z-index:5;overflow:hidden;display:none;cursor:pointer;container-type:size;touch-action:pan-x}
-.st-zoom .st-media{container-type:normal}
-.st-ov{position:absolute;inset:0;padding:calc(6*var(--u));display:flex;flex-direction:column;justify-content:space-between;opacity:0;pointer-events:none}
-.st-ov h4{font:var(--text-caption);font-size:max(14px,1.4*var(--u));line-height:1.2;font-weight:400;margin:0;color:var(--color-text)}
-.st-ov p{font-size:max(17px,2.1*var(--u));line-height:1.38}
-.st-row{display:block;overflow:hidden}
-.st-row>span{display:block;white-space:nowrap}
-/* the stage on a phone, as the guide sets it: the headline centred at the top, a square card, the button at the bottom */
-.st.ph{--cw:33.5;--ch:27.3;max-width:400px}
-.ph .st-col{left:0;right:0;justify-content:space-between;align-items:center;padding:calc(2*var(--u)) 0 calc(6*var(--u));gap:0}
-.ph .st-hd{align-items:center}
-.ph .st-mask{width:calc(33.5*var(--u));text-align:center}
-.ph .st-ln{font-size:max(22px,2.2*var(--u))}
-.ph .st-ul,.ph .st-fd{left:calc(2*var(--u))}
-.ph .st-dots{right:calc(.8*var(--u))}
-.ph .st-bkw{left:calc(100% - 2*var(--u) - var(--b));top:calc(100% - 6*var(--u) - var(--b))}
-.ph .st-ov{padding:calc(4*var(--u))}
-.ph .st-ov p{font-size:max(17px,1.9*var(--u))}
-/* the waiting cards stay clear of the headline above the stack and the button below it */
-.ph .st-fd{height:calc(16*var(--u))}
-.ph .st-fd.t{background:linear-gradient(var(--color-page) 62%,transparent)}
-.ph .st-fd.b{background:linear-gradient(transparent,var(--color-page) 38%)}
+/* ---------- the four questions use the home page's steps. Their scenes are 5:4 pictures on every screen: beside the words on
+   a wide screen, sized from the screen's height so that all four rows and the open card hold under the bar together, and under
+   the words on a narrow one. ---------- */
+.pp-qsec .step .slot{aspect-ratio:5/4}
+@media (min-width:1160px){.pp-qsec .step-in{grid-template-columns:minmax(0,1fr) clamp(300px,calc((100svh - var(--bar) - 4*var(--hd0) - 2*var(--p) - 5.2*var(--unit))*1.25),min(calc(54*var(--unit)),56%))}}
+@media (max-width:1159px){.pp-qsec .step .slot{max-width:calc(54*var(--unit))}}
 
 /* ---------- how it works: the floor holds in its card while the four steps pass beside it, as text on the page ---------- */
 .pp-how{margin-top:calc(16*var(--unit))}
@@ -196,11 +139,13 @@ html:not(.js) .st-hold{display:none}
 .pp-chart{--rest:color-mix(in srgb,var(--color-text) 26%,var(--color-page));position:relative;height:calc(7*var(--unit));min-height:56px;margin-top:calc(1.4*var(--unit));
   /* the week draws as far as the day in view */
   clip-path:inset(-20% calc(100% - var(--gp,1) * 100%) -20% -2%)}
-.pp-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pp-chart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pp-chart .area{fill:var(--color-surface)}
 .pp-chart .ln{fill:none;stroke:var(--rest);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.pp-chart i{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--rest);scale:.56;transition:scale .9s var(--spring-reveal,var(--ease-out)),background-color .6s var(--ease-state)}
-.pp-chart i.on{background:var(--color-text);scale:1}
+.pp-chart i{--kc:#57AE7A;position:absolute;left:var(--x);top:var(--y);display:grid;place-items:center;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--kc);box-shadow:0 0 0 2px #fff;scale:.75;transition:scale .9s var(--spring-reveal,var(--ease-out))}
+.pp-chart i svg{position:static;width:66%;height:66%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pp-chart i[data-k=slow]{--kc:#E9C063}.pp-chart i[data-k=even]{--kc:#B9C2C9}.pp-chart i[data-k=caught]{--kc:#14202B}
+.pp-chart i.on{scale:1}
 .pp-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:calc(1.2*var(--unit))}
 .pp-days>*{padding:0}
 .pp-dayline{display:grid;overflow:hidden;min-height:1.43em;margin-top:calc(1*var(--unit));padding-bottom:.12em;font:var(--text-caption);color:var(--color-text-secondary)}
@@ -209,7 +154,7 @@ html:not(.js) .st-hold{display:none}
 .pp-dayline span.on{transform:none;visibility:visible;transition-delay:0s}
 @media (min-width:1160px) and (min-height:700px){
   /* one held scene: the scroll position moves the floor's film and the steps beside it */
-  .js .pp-how.pin .pp-steps{height:calc(100svh + 320vh)}
+  .js .pp-how.pin .pp-steps{height:calc(100svh + 400vh)}
   .js .pp-how.pin .pp-steps-pin{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));align-items:center}
   .js .pp-how.pin .pp-stage{position:static;width:100%;max-width:calc((100svh - var(--bar) - 20*var(--unit))*1.6);justify-self:start}
   .js .pp-how.pin .pp-cards{display:grid;gap:0;padding:0;align-items:start}
@@ -255,6 +200,11 @@ html:not(.js) .st-hold{display:none}
 .pp-a p{padding:0 calc(var(--size-icon) + 4*var(--unit)) calc(2.4*var(--unit)) 0;color:var(--color-text-secondary);max-width:var(--measure-body)}
 
 /* ---------- smaller windows ---------- */
+/* where the steps' column is too narrow for a route beside its name, the route takes the line under it */
+@media (max-width:1399px){
+  .pp-chains p{grid-template-columns:minmax(0,1fr) auto;row-gap:calc(.8*var(--unit))}
+  .pp-chains .ch{grid-column:1/-1;grid-row:2}
+}
 @media (max-width:1159px){
   .pp-lede{grid-column:1/-1;margin-top:calc(3.2*var(--unit))}
   /* the floor stays in view under the bar while the steps scroll past below it */
@@ -271,16 +221,14 @@ html:not(.js) .st-hold{display:none}
   .pp-how{margin-top:calc(12*var(--unit))}
   .pp-sysec .t.wide{grid-column:1/4}
   .pp-trio{grid-template-columns:minmax(0,1fr);row-gap:calc(2.8*var(--unit))}
-  /* a narrow column: the route takes the line under its name, and the stops read down */
-  .pp-chains p{grid-template-columns:minmax(0,1fr) auto;row-gap:calc(.8*var(--unit))}
-  .pp-chains .ch{grid-column:1/-1;grid-row:2}
+  /* a narrow column: the stops read down */
   .pp-stops{flex-direction:column;align-items:flex-start}
   .pp-stops li+li::before{display:none}
   /* the subtitle is 22px here, under the 24px the lighter grey needs */
   .pp-card h3 .g{color:var(--color-text-secondary)}
 }
 @media (prefers-reduced-motion:reduce){
-  .st-ul li,.pp-chart i{transition:opacity .3s var(--ease-out)!important}
+  .pp-chart i{transition:none!important}
   .pp-dayline span{transition:opacity .3s var(--ease-out)}
   /* the rows stand still: one set of marks each, wrapped and centred */
   .pp-rows{-webkit-mask-image:none;mask-image:none}

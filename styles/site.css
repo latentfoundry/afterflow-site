@@ -281,7 +281,7 @@ af-scene:not([name=company]) .panel{-webkit-backdrop-filter:none;backdrop-filter
 /* the floor's shadow is five copies of its edge, each wider and fainter, in place of a blur filter: Safari on a phone redrew the
    filter on every frame the camera moved and fell to half its frame rate */
 .floor .shade polygon{fill:#2B5A4A;stroke:#2B5A4A;stroke-linejoin:round;stroke-width:calc(var(--k)*34px);opacity:.055}
-.floor .slab-left{fill:#D8CBB3;stroke:none}.floor .slab-right{fill:#E7DCC7;stroke:none}
+.floor .slab-side{stroke:none}.floor .sl{stop-color:#D8CBB3}.floor .sr{stop-color:#E7DCC7}
 .floor .slab,.floor .lobby{fill:#FBF7EE;stroke:none}.floor .corridor{fill:#F2ECDD}
 .floor .room-floor{fill:#FFFDF8}
 .floor .hot{stroke:none;opacity:0;fill:var(--c)}
