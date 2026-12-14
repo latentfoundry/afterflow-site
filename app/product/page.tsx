@@ -150,18 +150,18 @@ const STEPS: { ink: string; grey: string; inp: string; does: string; out: string
 
 /* the questions in the order a buyer's security and operations people ask them. The first SHOWN are on the page; the rest
    come with "Show more". */
-const SHOWN = 6;
+const SHOWN = 7;
 const FAQ: [string, string][] = [
   ["How do you meet our security requirements?", "Afterflow runs inside your environment with read-only access, so your data stays under your existing controls and certifications. Our SOC 2 Type I audit is planned for March 2027, with ISO 27001 to follow, and we complete your security review before any pilot."],
   ["Where does Afterflow run, and where does our data stay?", "In your cloud account or behind your firewall, so your data stays with you. The AI models run in your region."],
   ["Is our data used to train Afterflow?", "Your data never trains Afterflow without your permission. What Afterflow learns about your company stays yours."],
+  ["What kind of work can Afterflow automate?", "Any process where an AI agent can take on part of the work, from customer service to finance and IT operations. Afterflow ranks your processes by what automating each is worth, then builds and tests the first one before rollout."],
   ["Which systems does it connect to, and what access does it need?", "The systems shown above, including Salesforce and Oracle. Access is read-only, with permissions you set. If we don’t have a connector yet, we start from an export."],
   ["How accurate are the forecasts?", "Three times as precise as the best frontier model on RehearsalBench, our benchmark. Our forecasting model, Aeven, ranks in the top 10% on ForecastBench. After rollout, we score every forecast against what happened."],
   ["What does a first engagement look like?", "We take one process through the four steps, starting from a few exports and interviews. The proof of concept takes days, and a pilot can run on synthetic or de-identified data. Once you sign off, we build it and hand it to your team."],
-  ["How are decisions governed and audited?", "A person approves every step an agent takes, and every decision is logged with its evidence. Each step also writes its sign-off document, from the problem statement to the runbook."],
-  ["What kind of work is Afterflow suited to?", "Work that waits between teams, like requests sent to the wrong team or approvals held for a weekly board. We start with one process."],
+  ["How are decisions governed and audited?", "You decide which steps a person approves, and every decision is logged with its evidence. Each step also writes its sign-off document, from the problem statement to the runbook."],
   ["What if the agent gets it wrong?", "You find out in the simulation, before it reaches anyone. In the week on this page, the agent got Thursday wrong and a person caught it."],
-  ["What does the simulation catch that a pilot would miss?", "It catches knock-on effects. When requests stop going to the wrong team, the right team’s queue can grow. Simulated weeks show that before rollout."],
+  ["What does the simulation catch that a pilot would miss?", "It catches knock-on effects. When an agent clears one queue, the work it passes on can pile up somewhere else. Simulated weeks show that before rollout."],
   ["How is this different from process mining?", "Process mining shows how work ran. Afterflow builds the fix and tests it before you roll it out."],
 ];
 
