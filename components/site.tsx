@@ -104,7 +104,7 @@ export function Source({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* The two results: three times the forecast precision, and a rank in the top tenth. */
+/* The two results: three times the forecast precision, and a rank in the top 6%. */
 export function Figures() {
   return (
     <dl className="spec figs">
@@ -119,10 +119,10 @@ export function Figures() {
         </dd>
       </div>
       <div data-in="" data-rise="">
-        <dt className="fig">Top 10%</dt>
+        <dt className="fig">Top 6%</dt>
         <dd>
-          <p>Aeven, our forecasting model, ranks 44th of 432 entries on ForecastBench&rsquo;s preliminary leaderboard, as of 8&nbsp;December 2026.</p>
-          <div className="field" id="field" role="img" aria-label="432 entries in rank order. The first tenth is shaded and Afterflow is marked at 44th." />
+          <p>Aeven, our forecasting model, ranks 23rd of 413 entries on ForecastBench&rsquo;s tournament leaderboard, as of 16&nbsp;December 2026. It forecasts better than 96% of the AI models ForecastBench has tested.</p>
+          <div className="field" id="field" role="img" aria-label="413 entries in rank order. The entries ahead are shaded and Afterflow is marked at 23rd." />
         </dd>
       </div>
     </dl>

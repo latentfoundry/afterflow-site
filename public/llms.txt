@@ -14,7 +14,7 @@ It deploys in a customer's cloud account or behind their firewall, with read-onl
 
 - [RehearsalBench](https://afterflow.dev/research/rehearsalbench/): a benchmark that drops AI models into simulated bank contact centres built from real call records. On eight simulated contact centres, Afterflow's forecasts scored 75% forecast precision against 25% for the best frontier model.
 - [RehearsalBench paper on arXiv](https://arxiv.org/abs/2611.22480): "RehearsalBench: Can AI Predict What Happens When You Change a Company?", November 2026.
-- ForecastBench: Aeven, Afterflow's forecasting model, ranked 44th of 432 entries on ForecastBench's preliminary leaderboard as of 8 December 2026.
+- ForecastBench: Aeven, Afterflow's forecasting model, ranks 23rd of 413 entries on ForecastBench's tournament leaderboard as of 16 December 2026, and forecasts better than 96% of the AI models ForecastBench has tested.
 
 ## Company
 

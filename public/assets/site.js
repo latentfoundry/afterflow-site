@@ -207,8 +207,8 @@ if(steps.length)openStep(0,true);
   const refit=()=>{if(innerWidth!==width){width=innerWidth;fit()}};
   addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',refit);(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{width=innerWidth;fit()})}}
 
-/* ---------- the field of 432 entries: the first tenth is shaded, and ours is the 44th ---------- */
-{const f=$('#field');if(f){let h='';for(let i=0;i<432;i++)h+=`<i style="--i:${i}"${i===43?' class="us"':i<43?' class="top"':''}></i>`;f.innerHTML=h}}
+/* ---------- the field of 413 entries: the entries ahead are shaded, and ours is the 23rd ---------- */
+{const f=$('#field');if(f){let h='';for(let i=0;i<413;i++)h+=`<i style="--i:${i}"${i===22?' class="us"':i<22?' class="top"':''}></i>`;f.innerHTML=h}}
 
 /* ---------- the opening: the title rises line by line, the controls fade and rise, then the card ---------- */
 const intro=()=>{const ctl=$$('[data-intro=ctl]'),cd=$('[data-intro=card]');
